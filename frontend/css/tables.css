@@ -1,0 +1,393 @@
+/**
+ * @fileoverview Tablas institucionales estilo cuadricula Excel (SUDEBIP) y botones de acción cromáticos.
+ */
+
+    /* ==========================================================================
+       TARJETA CONTENEDORA ESTILO EXCEL / LISTADO INSTITUCIONAL
+       ========================================================================== */
+    .excel-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    .excel-card-header {
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .excel-card-title {
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .excel-card-subtitle {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-dim);
+    }
+
+    .excel-card-body {
+      padding: clamp(10px, 1.1vw, 16px);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .excel-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .excel-toolbar-left,
+    .excel-toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .excel-count-info {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* ==========================================================================
+       CUADRÍCULA DE INVENTARIO ESTILO EXCEL AZUL REAL
+       ========================================================================== */
+    .table-container {
+      background: var(--bg-surface);
+      border: 1px solid var(--excel-border);
+      border-radius: var(--radius);
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      width: 100%;
+      max-width: 100%;
+    }
+
+    .inventory-table {
+      width: 100%;
+      table-layout: auto;
+      border-collapse: collapse;
+      font-family: var(--font-sans);
+      font-size: clamp(11.5px, 0.72vw + 2px, 12.5px);
+      text-align: left;
+    }
+
+    .inventory-table th {
+      background: linear-gradient(180deg, var(--table-header-bg) 0%, var(--table-header-bg-end) 100%);
+      border-right: 1px solid var(--table-header-border);
+      border-bottom: 1px solid var(--table-header-border);
+      padding: clamp(8px, 0.7vw, 10px) clamp(5px, 0.65vw, 10px);
+      font-family: var(--font-sans);
+      font-size: clamp(11px, 0.65vw + 2.5px, 12px);
+      font-weight: 600;
+      line-height: 1.25;
+      letter-spacing: 0.01em;
+      color: var(--table-header-text);
+      white-space: normal;
+      user-select: none;
+    }
+    .inventory-table th:last-child {
+      border-right: none;
+      text-align: center;
+      width: 1%;
+      white-space: nowrap;
+    }
+    .inventory-table th.col-num {
+      text-align: center;
+      width: 38px;
+      white-space: nowrap;
+    }
+
+    .inventory-table td {
+      padding: clamp(7px, 0.65vw, 9px) clamp(5px, 0.65vw, 10px);
+      border-right: 1px solid var(--excel-border);
+      border-bottom: 1px solid var(--excel-border);
+      vertical-align: middle;
+      line-height: 1.35;
+      color: var(--text-main);
+      white-space: normal;
+      overflow-wrap: break-word;
+    }
+    .inventory-table td:last-child {
+      border-right: none;
+      width: 1%;
+      white-space: nowrap;
+    }
+
+    .inventory-table tbody tr:nth-child(even) td {
+      background-color: var(--table-row-even);
+    }
+
+    .inventory-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .inventory-table tbody tr:hover td {
+      background-color: var(--table-row-hover);
+    }
+
+    .row-num-cell {
+      text-align: center;
+      color: var(--text-muted);
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      width: 38px;
+      white-space: nowrap;
+    }
+
+    .asset-code-badge {
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(11.5px, 0.68vw + 2px, 12.5px);
+      font-weight: 600;
+      color: var(--code-accent);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .asset-code-badge:hover {
+      text-decoration: underline;
+    }
+
+    .asset-serial-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      overflow-wrap: anywhere;
+    }
+
+    .category-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 7px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 11.5px;
+      line-height: 1.25;
+      font-weight: 500;
+      color: var(--text-main);
+      max-width: 100%;
+    }
+
+    @media (max-width: 1360px) {
+      .inventory-table th,
+      .inventory-table td {
+        padding: 7px 6px;
+        font-size: 11.5px;
+      }
+      .table-actions {
+        gap: 3px;
+      }
+      .action-icon-btn {
+        width: 25px;
+        height: 25px;
+      }
+    }
+
+    @media (max-width: 1120px) {
+      .excel-card-body {
+        padding: 10px;
+      }
+      .inventory-table th,
+      .inventory-table td {
+        padding: 6px 4px;
+        font-size: 11px;
+      }
+      .category-chip svg {
+        display: none;
+      }
+      .action-icon-btn {
+        width: 24px;
+        height: 24px;
+      }
+    }
+
+    @media (max-width: 820px) {
+      .table-container {
+        border: none;
+        background: transparent;
+      }
+      .inventory-table,
+      .inventory-table tbody,
+      .inventory-table tr,
+      .inventory-table td {
+        display: block;
+        width: 100%;
+      }
+      .inventory-table thead {
+        display: none;
+      }
+      .inventory-table tr {
+        background: var(--bg-surface);
+        border: 1px solid var(--excel-border);
+        border-radius: var(--radius);
+        margin-bottom: 10px;
+        overflow: hidden;
+        box-shadow: var(--shadow-card);
+      }
+      .inventory-table tr:last-child {
+        margin-bottom: 0;
+      }
+      .inventory-table tbody tr:nth-child(even) td {
+        background-color: transparent;
+      }
+      .inventory-table td {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        text-align: right;
+        border-right: none;
+        border-bottom: 1px solid var(--border-subtle);
+        padding: 8px 12px;
+        font-size: 12.5px;
+        white-space: normal;
+      }
+      .inventory-table td:last-child {
+        width: 100%;
+        border-bottom: none;
+        align-items: center;
+      }
+      .inventory-table td::before {
+        content: attr(data-label);
+        font-weight: 600;
+        font-size: 11.5px;
+        color: var(--text-muted);
+        text-align: left;
+        flex-shrink: 0;
+      }
+      .inventory-table td.row-num-cell {
+        width: 100%;
+        background: linear-gradient(180deg, var(--table-header-bg) 0%, var(--table-header-bg-end) 100%) !important;
+        color: #FFFFFF;
+        font-weight: 700;
+        justify-content: space-between;
+      }
+      .inventory-table td.row-num-cell::before {
+        color: rgba(255, 255, 255, 0.88);
+      }
+      .inventory-table td[colspan] {
+        display: table-cell;
+        text-align: center;
+      }
+      .inventory-table td[colspan]::before {
+        display: none;
+      }
+      .category-chip svg {
+        display: inline-block;
+      }
+      .action-icon-btn {
+        width: 28px;
+        height: 28px;
+      }
+      .table-actions {
+        gap: 6px;
+      }
+      .route-cell {
+        justify-content: flex-end;
+      }
+    }
+
+    .table-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .action-icon-btn {
+      width: 28px;
+      height: 28px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform var(--trans-fast), background-color var(--trans-fast), box-shadow var(--trans-fast), border-color var(--trans-fast);
+    }
+    .action-icon-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-subtle);
+      transform: translateY(-1px);
+    }
+    .action-icon-btn.danger:hover {
+      border-color: var(--status-err);
+      color: var(--status-err);
+      background: var(--status-err-bg);
+    }
+
+    /* Botones cuadrados de colores sólidos estilo SUDEBIP */
+    .action-icon-btn.act-teal {
+      background: var(--btn-teal);
+      border-color: var(--btn-teal);
+      color: #FFFFFF;
+    }
+    .action-icon-btn.act-teal:hover {
+      background: var(--btn-teal-hover);
+      border-color: var(--btn-teal-hover);
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(0, 168, 150, 0.35);
+    }
+
+    .action-icon-btn.act-blue {
+      background: var(--btn-blue);
+      border-color: var(--btn-blue);
+      color: #FFFFFF;
+    }
+    .action-icon-btn.act-blue:hover {
+      background: var(--btn-blue-hover);
+      border-color: var(--btn-blue-hover);
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(29, 111, 216, 0.35);
+    }
+
+    .action-icon-btn.act-sky {
+      background: var(--btn-sky);
+      border-color: var(--btn-sky);
+      color: #FFFFFF;
+    }
+    .action-icon-btn.act-sky:hover {
+      background: var(--btn-sky-hover);
+      border-color: var(--btn-sky-hover);
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(14, 165, 233, 0.35);
+    }
+
+    .action-icon-btn.act-red {
+      background: var(--btn-red);
+      border-color: var(--btn-red);
+      color: #FFFFFF;
+    }
+    .action-icon-btn.act-red:hover {
+      background: var(--btn-red-hover);
+      border-color: var(--btn-red-hover);
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(239, 68, 68, 0.35);
+    }

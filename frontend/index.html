@@ -1,0 +1,1992 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FUNDACREDESA — Sistema de Control de Bienes Nacionales | Gemelo Digital 3D</title>
+  
+  <!-- Typography: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  
+  <!-- Hojas de Estilo Institucionales FUNDACREDESA (SUDEBIP / Cuadrícula Excel) -->
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/forms.css">
+  <link rel="stylesheet" href="css/tables.css">
+  <link rel="stylesheet" href="css/cards.css">
+  <link rel="stylesheet" href="css/sidebar.css">
+  <link rel="stylesheet" href="css/modals.css">
+  <link rel="stylesheet" href="css/transfers.css">
+  <link rel="stylesheet" href="css/print.css">
+
+  <!-- Three.js (r128) & OrbitControls from CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body class="tech-grid-bg">
+
+  <!-- ==========================================================================
+       PANTALLA DE ACCESO INSTITUCIONAL (LOGIN FULLSCREEN OVERLAY)
+       ========================================================================== -->
+  <div id="loginOverlay">
+    <div class="login-card">
+      <div class="login-card-header">
+        <div class="login-brand-tag">REPÚBLICA BOLIVARIANA DE VENEZUELA · FUNDACREDESA</div>
+        <div style="display:flex; justify-content:center; align-items:center; gap:10px; margin-top:8px;">
+          <div class="brand-mark">F</div>
+          <div class="login-card-title">CONTROL DE BIENES NACIONALES</div>
+        </div>
+        <div class="login-card-sub">Sistema Integrado de Custodia, Inventario y Gemelo Digital 3D</div>
+      </div>
+
+      <div class="login-card-body">
+        <div id="loginErrorMsg" class="login-error-msg">
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <span id="loginErrorText">Usuario o contraseña incorrectos.</span>
+        </div>
+
+        <form id="loginForm" onsubmit="loginUser(event)">
+          <div class="form-group">
+            <label class="form-label">Nombre de Usuario / Identificador</label>
+            <input type="text" id="loginUsername" class="form-control mono" placeholder="ej. presidencia, bienes, admin" required autofocus autocomplete="username">
+          </div>
+
+          <div class="form-group" style="margin-top:14px;">
+            <label class="form-label">Contraseña de Seguridad</label>
+            <input type="password" id="loginPassword" class="form-control" placeholder="••••••••" required autocomplete="current-password">
+          </div>
+
+          <button type="submit" class="btn-action-primary" style="width:100%; height:38px; margin-top:18px; justify-content:center; font-size:12px;">
+            <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            Ingresar al Sistema
+          </button>
+        </form>
+
+        <div class="quick-login-section" style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border); text-align:center;">
+          <span class="label-caps" style="font-size:9.5px; color:var(--text-muted);">
+            ACCESO INSTITUCIONAL PROTEGIDO CON JWT Y AUDITORÍA DE SESIÓN
+          </span>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       1. TOP NAVIGATION & TELEMETRY HEADER
+       ========================================================================== -->
+  <header class="top-header">
+    <div class="top-header-inner">
+      <div class="brand-section">
+        <div class="brand-mark">F</div>
+        <div class="brand-titles">
+          <div class="brand-name">
+            FUNDACREDESA
+            <span class="brand-tag">EST. 1976</span>
+          </div>
+          <div class="brand-sub">SISTEMA INTEGRADO DE CONTROL — BIENES NACIONALES</div>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="nav-tabs-group">
+        <button class="nav-tab-btn active" data-tab="inventario" onclick="switchTab('inventario')">
+          <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          Inventario
+        </button>
+        <button class="nav-tab-btn" data-tab="mapa3d" onclick="switchTab('mapa3d')">
+          <svg class="icon" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+          Gemelo 3D
+        </button>
+        <button class="nav-tab-btn" data-tab="traspasos" onclick="switchTab('traspasos')">
+          <svg class="icon" viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+          Traspasos
+          <span class="nav-counter-badge" id="navTransferBadge">0</span>
+        </button>
+        <button class="nav-tab-btn" data-tab="reportes" onclick="switchTab('reportes')">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          Reportes & Auditoría
+        </button>
+      </nav>
+
+      <!-- Institutional Status & Controls -->
+      <div class="header-telemetry">
+        <div class="telemetry-item">
+          <span class="telemetry-dot"></span>
+          <span class="mono" id="clockCaracas">14:24:00 VET</span>
+        </div>
+
+        <!-- User Profile Widget -->
+        <div class="header-user-widget" id="headerUserWidget">
+          <div class="user-avatar-badge" id="headerUserAvatar">NO</div>
+          <div class="user-info-text">
+            <span class="user-name-title" id="headerUserName">Despacho de Presidencia</span>
+            <div class="user-role-dept">
+              <span id="headerUserDept">Presidencia</span>
+              <span class="role-badge role-presidencia" id="headerUserRoleBadge">Presidencia</span>
+            </div>
+          </div>
+          <button class="btn-user-action" id="btnAdminUsersHeader" onclick="openUserManagementModal()" title="Administrar Usuarios y Oficinas">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>Usuarios</span>
+          </button>
+          <button class="btn-user-action" onclick="openChangePasswordModal()" title="Cambiar mi contraseña">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span>Clave</span>
+          </button>
+          <button class="btn-user-action btn-logout" onclick="logoutUser()" title="Cerrar Sesión Activa">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          </button>
+        </div>
+
+        <button class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleTheme()" title="Alternar Modo Claro / Oscuro">
+          <svg class="icon" id="themeIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <span id="themeLabel">Claro</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==========================================================================
+       MAIN APP WORKSPACE
+       ========================================================================== -->
+  <main class="app-main">
+
+    <!-- TAB 1: INVENTARIO -->
+    <section id="paneInventario" class="tab-pane active">
+      
+      <!-- Bento Stats Grid (5 Cards) -->
+      <div class="stats-row stats-row-5">
+        <div class="metric-card">
+          <div class="metric-header">
+            <span class="label-caps">Total Activos Registrados</span>
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+          </div>
+          <div class="metric-value-wrap">
+            <span class="metric-value" id="statTotal">0</span>
+            <span class="metric-sub mono">BIENES NACIONALES</span>
+          </div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-header">
+            <span class="label-caps">Activos Operativos</span>
+            <span class="status-indicator status-ok"></span>
+          </div>
+          <div class="metric-value-wrap">
+            <span class="metric-value" id="statOperativo">0</span>
+            <span class="metric-sub mono" id="statOperativoPct">0%</span>
+          </div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-header">
+            <span class="label-caps">En Mantenimiento</span>
+            <span class="status-indicator status-warn"></span>
+          </div>
+          <div class="metric-value-wrap">
+            <span class="metric-value" id="statMantenimiento">0</span>
+            <span class="metric-sub mono" id="statMantenimientoPct">0%</span>
+          </div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-header">
+            <span class="label-caps">Dañados / Desincorporados</span>
+            <span class="status-indicator status-err"></span>
+          </div>
+          <div class="metric-value-wrap">
+            <span class="metric-value" id="statDanado">0</span>
+            <span class="metric-sub mono" id="statDanadoPct">0%</span>
+          </div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-header">
+            <span class="label-caps">Valor Patrimonial Total</span>
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          </div>
+          <div class="metric-value-wrap">
+            <span class="metric-value" id="statValorTotal" style="font-size:20px;">$ 0.00</span>
+            <span class="metric-sub mono" id="statValorTotalBs">VALOR EN LIBROS USD / REF</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Criterios de Búsqueda -->
+      <div class="filter-card">
+        <div class="filter-card-header">
+          <h3 class="filter-card-title">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+            Criterios de Búsqueda
+          </h3>
+        </div>
+        <div class="control-panel">
+          <div class="filters-cluster">
+            <div class="search-box">
+              <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="text" id="searchInput" class="search-input" placeholder="Buscar por código, serial, descripción o custodio..." oninput="filterAssets()">
+            </div>
+
+            <select id="filterCategory" class="select-input" onchange="filterAssets()">
+              <option value="">Todas las Categorías</option>
+              <option value="computadora">Computadoras / Estaciones</option>
+              <option value="mobiliario">Mobiliario / Sillas</option>
+              <option value="impresora">Impresoras / Multifuncionales</option>
+              <option value="servidor">Servidores / Red</option>
+              <option value="vehiculo">Vehículos / Transporte</option>
+              <option value="telecomunicaciones">Telecomunicaciones</option>
+              <option value="audiovisual">Audiovisual / Pantallas</option>
+              <option value="laboratorio">Equipos de Laboratorio</option>
+              <option value="electricidad">Planta / Eléctrico</option>
+              <option value="otro">Otros Equipos</option>
+            </select>
+
+            <select id="filterDepartment" class="select-input" onchange="filterAssets()">
+              <option value="">Todos los Departamentos</option>
+              <!-- Generated dynamically with authentic FUNDACREDESA departments -->
+            </select>
+
+            <select id="filterStatus" class="select-input" onchange="filterAssets()">
+              <option value="">Todos los Estados</option>
+              <option value="operativo">Operativo</option>
+              <option value="mantenimiento">En Mantenimiento</option>
+              <option value="dañado">Dañado</option>
+              <option value="desincorporado">Desincorporado</option>
+              <option value="en_traspaso">En Traspaso Activo</option>
+            </select>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button type="button" class="btn-clear-filter" onclick="clearInventoryFilters()" title="Limpiar filtros de búsqueda">
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              Limpiar
+            </button>
+            <button class="btn-action-primary requires-privileged" onclick="openAddAssetModal()">
+              <svg class="icon" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Registrar Activo
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Listado de Bienes Nacionales estilo Excel -->
+      <div class="excel-card">
+        <div class="excel-card-header">
+          <h3 class="excel-card-title">Listado de Bienes Nacionales</h3>
+          <span class="excel-card-subtitle" id="inventoryCountInfo">0 registros</span>
+        </div>
+        <div class="excel-card-body">
+          <div class="excel-toolbar">
+            <div class="excel-toolbar-left">
+              <button type="button" class="btn-excel" onclick="exportDatabaseCSV()" title="Exportar inventario visible a Excel CSV">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+                Excel
+              </button>
+            </div>
+            <div class="excel-toolbar-right">
+              <span class="excel-count-info">Cuadrícula institucional SUDEBIP</span>
+            </div>
+          </div>
+
+          <div class="table-container">
+            <table class="inventory-table">
+              <thead>
+                <tr>
+                  <th class="col-num">N°</th>
+                  <th>Código de Bien</th>
+                  <th>Categoría</th>
+                  <th>Nombre / Descripción</th>
+                  <th>Marca / Modelo</th>
+                  <th>Serial</th>
+                  <th>Departamento FUNDACREDESA</th>
+                  <th>Estado</th>
+                  <th>Fecha Reg.</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="inventoryTableBody">
+                <!-- Rendered by JavaScript -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- TAB 2: GEMELO DIGITAL 3D -->
+    <section id="paneMapa3d" class="tab-pane">
+      <div class="viewport-3d-wrapper">
+        
+        <!-- Three.js Canvas Container -->
+        <div id="threeCanvasContainer"></div>
+
+        <!-- Floating Top Bar Controls -->
+        <div class="viewer-top-bar">
+          <div class="viewer-toolbar-card">
+            <span class="label-caps" style="color:var(--accent);">VISTA:</span>
+            <div class="tool-btn-group">
+              <button class="tool-btn active" id="btnViewIso" onclick="setCameraView('iso')">Isométrica</button>
+              <button class="tool-btn" id="btnViewTop" onclick="setCameraView('top')">Planta</button>
+              <button class="tool-btn" id="btnViewFront" onclick="setCameraView('front')">Frontal</button>
+              <button class="tool-btn" onclick="reset3DCamera()">Reset</button>
+            </div>
+            
+            <span style="color:var(--border-strong);">|</span>
+            
+            <span class="label-caps">ENFOCAR:</span>
+            <select id="selectFocusDept" class="select-input" onchange="focusDepartment3D(this.value)">
+              <option value="">Seleccionar Departamento...</option>
+            </select>
+          </div>
+
+          <!-- Category layer visibility pills -->
+          <div class="viewer-toolbar-card">
+            <span class="label-caps">CAPAS:</span>
+            <div class="filter-pills-row">
+              <label class="pill-checkbox">
+                <input type="checkbox" id="layerPc" checked onchange="toggleCategoryVisibility('computadora', this.checked)">
+                PC / Estaciones
+              </label>
+              <label class="pill-checkbox">
+                <input type="checkbox" id="layerChair" checked onchange="toggleCategoryVisibility('mobiliario', this.checked)">
+                Sillas / Mobiliario
+              </label>
+              <label class="pill-checkbox">
+                <input type="checkbox" id="layerPrinter" checked onchange="toggleCategoryVisibility('impresora', this.checked)">
+                Impresoras
+              </label>
+              <label class="pill-checkbox">
+                <input type="checkbox" id="layerServer" checked onchange="toggleCategoryVisibility('servidor', this.checked)">
+                Servidores / TIC
+              </label>
+              <label class="pill-checkbox">
+                <input type="checkbox" id="layerOther" checked onchange="toggleCategoryVisibility('otro', this.checked)">
+                Otros Equipos
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Telemetría 3D en Vivo -->
+        <div class="viewer-telemetry-box">
+          <div class="telemetry-row">
+            <span>MOTOR 3D:</span>
+            <span class="telemetry-val">THREE.JS R128 (STANDARD PBR)</span>
+          </div>
+          <div class="telemetry-row">
+            <span>OBJETOS RENDERIZADOS:</span>
+            <span class="telemetry-val" id="telemetryObjectCount">14 ACTIVOS</span>
+          </div>
+          <div class="telemetry-row">
+            <span>CÁMARA POS:</span>
+            <span class="telemetry-val mono" id="telemetryCamCoords">X: 28.0 | Y: 32.0 | Z: 28.0</span>
+          </div>
+          <div class="telemetry-row">
+            <span>INSPECCIÓN:</span>
+            <span class="telemetry-val" style="color:var(--accent);">CLICK EN ACTIVO PARA FICHA</span>
+          </div>
+        </div>
+
+        <!-- Hover Raycast Tooltip -->
+        <div id="hudHoverTooltip" class="hud-hover-tooltip">
+          <div class="hud-tooltip-code" id="hudCode">FUNDA-PC-2026-0001</div>
+          <div class="hud-tooltip-name" id="hudName">PC Dell OptiPlex 7090</div>
+          <div class="hud-tooltip-dept" id="hudDept">Tecnologías de la Información (TIC)</div>
+          <div style="margin-top:4px;">
+            <span class="status-indicator-tag ok" id="hudStatus">OPERATIVO</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- TAB 3: TRASPASOS DE BIENES (MÓDULO DE 4 FIRMAS) -->
+    <section id="paneTraspasos" class="tab-pane">
+      
+      <!-- Bento Stats Transfers Grid -->
+      <div class="stats-row">
+        <div class="metric-card">
+          <div class="metric-header">
+            <span class="label-caps">Total Solicitudes de Traspaso</span>
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+          </div>
+          <div class="metric-value-wrap">
+            <span class="metric-value" id="statTransfersTotal">0</span>
+            <span class="metric-sub mono">ACTAS REGISTRADAS</span>
+          </div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-header">
+            <span class="label-caps">En Trámite / Firmas Pendientes</span>
+            <span class="status-indicator status-warn"></span>
+          </div>
+          <div class="metric-value-wrap">
+            <span class="metric-value" id="statTransfersPending">0</span>
+            <span class="metric-sub mono">REQUIEREN VALIDACIÓN</span>
+          </div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-header">
+            <span class="label-caps">Completados y Ejecutados</span>
+            <span class="status-indicator status-ok"></span>
+          </div>
+          <div class="metric-value-wrap">
+            <span class="metric-value" id="statTransfersCompleted">0</span>
+            <span class="metric-sub mono">4/4 FIRMAS CONFORMES</span>
+          </div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-header">
+            <span class="label-caps">Solicitudes Canceladas</span>
+            <span class="status-indicator status-err"></span>
+          </div>
+          <div class="metric-value-wrap">
+            <span class="metric-value" id="statTransfersCancelled">0</span>
+            <span class="metric-sub mono">RECHAZADOS O ANULADOS</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Controls & Search Transfers -->
+      <div class="control-panel">
+        <div class="filters-cluster">
+          <div class="search-box">
+            <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="searchTransfersInput" class="search-input" placeholder="Buscar por folio, bien nacional, serial o departamento..." oninput="filterTransfers()">
+          </div>
+
+          <select id="filterTransferStatus" class="select-input" onchange="filterTransfers()">
+            <option value="">TODOS LOS ESTADOS</option>
+            <option value="iniciado">Iniciado (Sin firmas)</option>
+            <option value="en_proceso">En Proceso (Firmas parciales)</option>
+            <option value="completado">Completado (4 Firmas registradas)</option>
+            <option value="cancelado">Cancelado</option>
+          </select>
+
+          <select id="filterTransferDept" class="select-input" onchange="filterTransfers()">
+            <option value="">TODAS LAS DEPENDENCIAS</option>
+            <!-- Populated by JS -->
+          </select>
+
+          <label class="checkbox-pill" style="margin:0;">
+            <input type="checkbox" id="filterTransferPendingMine" onchange="filterTransfers()">
+            <span>Pendientes por mi firma</span>
+          </label>
+        </div>
+
+        <div style="display:flex; gap:8px;">
+          <button class="btn-action-primary" onclick="openNewTransferModal()">
+            <svg class="icon" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Iniciar Traspaso
+          </button>
+        </div>
+      </div>
+
+      <!-- Listado de Traspasos estilo Excel -->
+      <div class="excel-card">
+        <div class="excel-card-header">
+          <h3 class="excel-card-title">Listado de Solicitudes de Traspaso</h3>
+          <span class="excel-card-subtitle" id="transfersCountInfo">0 solicitudes</span>
+        </div>
+        <div class="excel-card-body">
+          <div class="table-container">
+            <table class="inventory-table">
+              <thead>
+                <tr>
+                  <th class="col-num">N°</th>
+                  <th>Folio / Acta</th>
+                  <th>Bien Nacional en Traspaso</th>
+                  <th>Ruta de Reasignación</th>
+                  <th>Conformidad Firmas (4)</th>
+                  <th>Estado</th>
+                  <th>Fecha Emisión</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="transfersTableBody">
+                <!-- Rendered by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- TAB 4: REPORTES & AUDITORÍA -->
+    <section id="paneReportes" class="tab-pane">
+      
+      <!-- ESTUDIO DE FILTROS PARA EMISIÓN E IMPRESIÓN DE ACTAS -->
+      <div class="print-studio-container">
+        <div class="print-studio-header">
+          <div>
+            <span class="label-caps">MÓDULO DE EMISIÓN DE REPORTES Y ACTAS OFICIALES</span>
+            <h3 style="font-size:16px; font-weight:700; margin-top:4px;">Parámetros de Selección y Generación de Acta</h3>
+            <p style="font-size:12.5px; color:var(--text-muted); margin-top:2px;">
+              Configure los filtros y columnas a incluir en el acta oficial de auditoría institucional con certificación de 4 firmas.
+            </p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn-secondary requires-privileged" onclick="openMaintenanceModal()">
+              + Registrar Mantenimiento
+            </button>
+            <button class="btn-action-primary" onclick="printFilteredReport()">
+              <svg class="icon" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              Imprimir Acta Oficial
+            </button>
+          </div>
+        </div>
+
+        <div class="print-filter-grid">
+          <div class="form-group">
+            <label class="form-label">Tipo de Reporte Oficial</label>
+            <select id="reportFilterType" class="form-control" onchange="updateReportFilter()">
+              <option value="general">Inventario General Consolidado</option>
+              <option value="departamento">Inventario por Departamento / Dirección</option>
+              <option value="mantenimiento">Bienes en Mantenimiento Técnico</option>
+              <option value="desincorporados">Bienes Dañados / Desincorporados</option>
+              <option value="traspasos">Relación de Traspasos del Período</option>
+              <option value="ficha_muebles">Ficha SUDEBIP: Mantenimiento Bienes Muebles</option>
+              <option value="ficha_inmuebles">Ficha SUDEBIP: Mantenimiento Inmuebles</option>
+              <option value="ficha_transporte">Ficha SUDEBIP: Mantenimiento Transporte</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Departamento / Dirección</label>
+            <select id="reportFilterDept" class="form-control" onchange="updateReportFilter()">
+              <option value="">TODAS LAS DIRECCIONES</option>
+              <!-- Populated by JS -->
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Categoría de Activo</label>
+            <select id="reportFilterCat" class="form-control" onchange="updateReportFilter()">
+              <option value="">TODAS LAS CATEGORÍAS</option>
+              <option value="computadora">Computadoras / Estaciones</option>
+              <option value="mobiliario">Mobiliario / Sillas</option>
+              <option value="impresora">Impresoras / Multifuncionales</option>
+              <option value="servidor">Servidores / Red</option>
+              <option value="vehiculo">Vehículos / Transporte</option>
+              <option value="telecomunicaciones">Telecomunicaciones</option>
+              <option value="audiovisual">Audiovisual / Pantallas</option>
+              <option value="laboratorio">Equipos de Laboratorio</option>
+              <option value="electricidad">Planta / Eléctrico</option>
+              <option value="otro">Otros Equipos</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Estado Operativo</label>
+            <select id="reportFilterStatus" class="form-control" onchange="updateReportFilter()">
+              <option value="">TODOS LOS ESTADOS</option>
+              <option value="operativo">Operativo</option>
+              <option value="mantenimiento">En Mantenimiento</option>
+              <option value="dañado">Dañado</option>
+              <option value="desincorporado">Desincorporado</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="print-date-grid">
+          <div class="form-group">
+            <label class="form-label">Rango de Fecha: Desde</label>
+            <input type="date" id="reportDateFrom" class="form-control mono" onchange="updateReportFilter()">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Rango de Fecha: Hasta</label>
+            <input type="date" id="reportDateTo" class="form-control mono" onchange="updateReportFilter()">
+          </div>
+        </div>
+
+        <!-- Campos a Incluir en el Acta -->
+        <div style="margin-top:14px; border-top:1px solid var(--border); padding-top:12px;">
+          <label class="form-label">Campos Opcionales a Incluir en la Planilla Impresa:</label>
+          <div class="checkbox-pill-grid">
+            <label class="checkbox-pill">
+              <input type="checkbox" id="chkPrintSerial" checked onchange="updateReportFilter()">
+              <span>Serial de Fábrica</span>
+            </label>
+            <label class="checkbox-pill">
+              <input type="checkbox" id="chkPrintDept" checked onchange="updateReportFilter()">
+              <span>Departamento / Ubicación</span>
+            </label>
+            <label class="checkbox-pill">
+              <input type="checkbox" id="chkPrintCustodio" checked onchange="updateReportFilter()">
+              <span>Custodio Responsable</span>
+            </label>
+            <label class="checkbox-pill">
+              <input type="checkbox" id="chkPrintValor" checked onchange="updateReportFilter()">
+              <span>Valor de Adquisición ($ / Bs)</span>
+            </label>
+            <label class="checkbox-pill">
+              <input type="checkbox" id="chkPrintFecha" checked onchange="updateReportFilter()">
+              <span>Fecha de Adquisición</span>
+            </label>
+            <label class="checkbox-pill">
+              <input type="checkbox" id="chkPrintObs" checked onchange="updateReportFilter()">
+              <span>Observaciones Técnicas</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Vista Previa Dinámica del Acta -->
+        <div class="print-preview-container">
+          <div class="print-preview-header">
+            <div>
+              <span class="label-caps">VISTA PREVIA DEL DOCUMENTO A IMPRIMIR</span>
+              <span class="mono" style="font-weight:700; font-size:12px; margin-left:8px;" id="previewCountBadge">0 ACTIVOS SELECCIONADOS</span>
+            </div>
+            <div class="mono" style="font-size:11px; color:var(--accent);" id="previewValuationBadge">
+              VALOR TOTAL ESTIMADO: $ 0.00
+            </div>
+          </div>
+          <div class="print-preview-table-wrap">
+            <table class="print-preview-table">
+              <thead id="printPreviewTableHead">
+                <!-- Injected dynamically based on checked fields -->
+              </thead>
+              <tbody id="printPreviewTableBody">
+                <!-- Injected by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="reports-layout">
+        
+        <!-- Export & Backup Block -->
+        <div class="report-card">
+          <div>
+            <span class="label-caps">MÓDULO DE RESPALDO Y EXPORTACIÓN</span>
+            <h3 style="font-size:15px; font-weight:600; margin-top:4px;">Bases de Datos y Respaldos</h3>
+            <p style="font-size:12px; color:var(--text-muted); margin-top:4px;">
+              Descargue copias íntegras de seguridad en formatos abiertos para la Contraloría Interna de FUNDACREDESA y el Ministerio de Comunas.
+            </p>
+          </div>
+
+          <div class="export-options-grid">
+            <div class="export-action-card" onclick="exportDatabaseJSON()">
+              <svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <div class="mono" style="font-weight:600; font-size:11px;">EXPORTAR JSON</div>
+              <span style="font-size:10px; color:var(--text-muted);">Copia Completa DB</span>
+            </div>
+
+            <div class="export-action-card" onclick="exportDatabaseCSV()">
+              <svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+              <div class="mono" style="font-weight:600; font-size:11px;">PLANILLA CSV</div>
+              <span style="font-size:10px; color:var(--text-muted);">Formato Excel / Hoja</span>
+            </div>
+
+            <div class="export-action-card" onclick="printFilteredReport()">
+              <svg class="icon icon-lg" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              <div class="mono" style="font-weight:600; font-size:11px;">IMPRIMIR ACTA</div>
+              <span style="font-size:10px; color:var(--text-muted);">Acta Oficial Folio</span>
+            </div>
+          </div>
+
+          <!-- Fichas SUDEBIP de Mantenimiento -->
+          <div style="border-top:1px solid var(--border); padding-top:14px; margin-top:14px;">
+            <span class="label-caps">FICHAS OFICIALES DE MANTENIMIENTO SUDEBIP</span>
+            <p style="font-size:11.5px; color:var(--text-muted); margin-top:4px; margin-bottom:10px;">
+              Genere e imprima las fichas reglamentarias conforme al Reglamento Parcial N° 1 de la Ley Orgánica de Bienes Públicos.
+              Código RGBP: <span style="font-family:var(--font-mono); font-weight:700; color:var(--accent);">NAC-EJE-FUE-00439</span>
+            </p>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button class="btn-action-primary" onclick="printFichaMantenimiento('muebles')" style="font-size:11px; gap:6px;">
+                <svg class="icon" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                Ficha: Bienes Muebles
+              </button>
+              <button class="btn-action-primary" onclick="printFichaMantenimiento('inmuebles')" style="font-size:11px; gap:6px;">
+                <svg class="icon" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                Ficha: Inmuebles
+              </button>
+              <button class="btn-action-primary" onclick="printFichaMantenimiento('transporte')" style="font-size:11px; gap:6px;">
+                <svg class="icon" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                Ficha: Transporte
+              </button>
+            </div>
+          </div>
+
+          <div class="requires-backup" style="border-top:1px solid var(--border); padding-top:14px; margin-top:6px;">
+            <span class="label-caps">RESTAURAR BASE DE DATOS (IMPORTACIÓN JSON)</span>
+            <div style="display:flex; gap:10px; margin-top:8px; align-items:center;">
+              <input type="file" id="importJsonFileInput" accept=".json" style="display:none;" onchange="handleJSONImport(event)">
+              <button class="btn-secondary" onclick="document.getElementById('importJsonFileInput').click()">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                Cargar Archivo JSON...
+              </button>
+              <span style="font-size:11px; color:var(--text-dim);" id="importNotice">Seleccione un archivo de respaldo exportado previamente</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Breakdown by Department & Category -->
+        <div class="report-card">
+          <div>
+            <span class="label-caps">DISTRIBUCIÓN TÉCNICA</span>
+            <h3 style="font-size:15px; font-weight:600; margin-top:4px;">Concentración de Activos por Categoría</h3>
+          </div>
+
+          <div id="categoryBreakdownBars" style="margin-top:8px;">
+            <!-- Rendered by JavaScript -->
+          </div>
+
+          <div style="border-top:1px solid var(--border); padding-top:14px; margin-top:8px;">
+            <span class="label-caps">RESUMEN POR DIRECCIONES CLAVE DE INVESTIGACIÓN</span>
+            <div id="departmentSummaryTable" style="margin-top:8px; max-height:220px; overflow-y:auto;">
+              <!-- Rendered by JavaScript -->
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- AUDITORÍA GENERAL DEL SISTEMA (BITÁCORA DE TRANSACCIONES) -->
+      <div class="report-card requires-audit" style="margin-top:24px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <span class="label-caps">AUDITORÍA CONTINUA Y TRAZABILIDAD</span>
+            <h3 style="font-size:15px; font-weight:600; margin-top:4px;">Bitácora de Eventos y Cambios de Custodia</h3>
+            <p style="font-size:12px; color:var(--text-muted); margin-top:2px;">
+              Registro cronológico inmutable de altas, bajas, firmas y traspasos con firma electrónica y usuario ejecutor.
+            </p>
+          </div>
+          <button class="btn-secondary" onclick="exportAuditLogCSV()">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Exportar Bitácora CSV
+          </button>
+        </div>
+
+        <div style="display:flex; gap:10px; margin-top:14px; align-items:center; flex-wrap:wrap;">
+          <input type="text" id="auditSearchInput" class="search-input" style="max-width:320px;" placeholder="Filtrar bitácora por usuario o detalle..." oninput="loadAuditLog(1)">
+          <select id="auditActionFilter" class="select-input" onchange="loadAuditLog(1)">
+            <option value="">TODAS LAS ACCIONES</option>
+            <option value="REGISTRO_ACTIVO">Altas de Activos</option>
+            <option value="MODIFICACION_ACTIVO">Modificaciones de Activos</option>
+            <option value="CREACION_TRASPASO">Creación de Traspasos</option>
+            <option value="FIRMA_TRASPASO">Firmas de Traspasos</option>
+            <option value="TRASPASO_COMPLETADO">Traspasos Completados</option>
+            <option value="REGISTRO_MANTENIMIENTO">Mantenimientos SUDEBIP</option>
+            <option value="LOGIN">Inicios de Sesión</option>
+          </select>
+        </div>
+
+        <div class="audit-table-wrapper">
+          <table class="audit-table">
+            <thead>
+              <tr>
+                <th style="width:170px;">FECHA / HORA</th>
+                <th style="width:190px;">FUNCIONARIO</th>
+                <th style="width:110px;">ROL</th>
+                <th style="width:140px;">ACCIÓN</th>
+                <th>DETALLE TÉCNICO DE LA OPERACIÓN</th>
+              </tr>
+            </thead>
+            <tbody id="auditTableBody">
+              <!-- Rendered by JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;">
+          <span class="mono" style="font-size:11px; color:var(--text-muted);" id="auditPageInfo">Página 1 de 1</span>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn-secondary" id="btnAuditPrev" onclick="changeAuditPage(-1)">Anterior</button>
+            <button type="button" class="btn-secondary" id="btnAuditNext" onclick="changeAuditPage(1)">Siguiente</button>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Slide-in Technical Inspection Sheet (global overlay for Inventario & Gemelo 3D) -->
+  <aside id="inspectionSidebar" class="inspection-sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-title">
+        <svg class="icon" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/></svg>
+        Ficha Técnica de Inspección
+      </div>
+      <button class="sidebar-close-btn" onclick="closeInspectionSidebar()">
+        <svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div class="sidebar-body" id="inspectionSidebarContent">
+      <!-- Rendered by JavaScript -->
+    </div>
+
+    <div class="sidebar-footer" id="inspectionSidebarFooter">
+      <!-- Buttons Rendered by JS -->
+    </div>
+  </aside>
+
+  <!-- ==========================================================================
+       MODAL FORMULARIO TÉCNICO: REGISTRO / EDICIÓN DE ACTIVO
+       ========================================================================== -->
+  <div id="assetModal" class="modal-backdrop">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <svg class="icon" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/></svg>
+          <span class="mono" style="font-weight:700; font-size:12px;" id="modalTitle">REGISTRAR NUEVO BIEN NACIONAL</span>
+        </div>
+        <button class="sidebar-close-btn" onclick="closeAssetModal()">
+          <svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <form id="assetForm" onsubmit="handleAssetFormSubmit(event)">
+        <input type="hidden" id="formAssetId" value="">
+        
+        <div class="modal-body">
+          
+          <!-- Selector visual de categoría -->
+          <div class="form-group">
+            <label class="form-label">Categoría del Activo Fijo</label>
+            <div class="category-selector-grid" id="categorySelectorCards">
+              
+              <div class="cat-card-option selected" data-cat="computadora" onclick="selectFormCategory('computadora')">
+                <svg class="icon icon-md" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                <span class="cat-title">Estación / PC</span>
+              </div>
+
+              <div class="cat-card-option" data-cat="mobiliario" onclick="selectFormCategory('mobiliario')">
+                <svg class="icon icon-md" viewBox="0 0 24 24"><path d="M6 11V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v5"/><path d="M4 11h16v3a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-3z"/><path d="M8 15v4M16 15v4"/></svg>
+                <span class="cat-title">Mobiliario / Silla</span>
+              </div>
+
+              <div class="cat-card-option" data-cat="impresora" onclick="selectFormCategory('impresora')">
+                <svg class="icon icon-md" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                <span class="cat-title">Multifuncional</span>
+              </div>
+
+              <div class="cat-card-option" data-cat="servidor" onclick="selectFormCategory('servidor')">
+                <svg class="icon icon-md" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+                <span class="cat-title">Servidor / Red</span>
+              </div>
+
+              <div class="cat-card-option" data-cat="vehiculo" onclick="selectFormCategory('vehiculo')">
+                <svg class="icon icon-md" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="6" rx="2"/><circle cx="7.5" cy="17.5" r="2"/><circle cx="16.5" cy="17.5" r="2"/></svg>
+                <span class="cat-title">Vehículo</span>
+              </div>
+
+              <div class="cat-card-option" data-cat="telecomunicaciones" onclick="selectFormCategory('telecomunicaciones')">
+                <svg class="icon icon-md" viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1"/></svg>
+                <span class="cat-title">Telecom</span>
+              </div>
+
+              <div class="cat-card-option" data-cat="audiovisual" onclick="selectFormCategory('audiovisual')">
+                <svg class="icon icon-md" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/></svg>
+                <span class="cat-title">Audiovisual</span>
+              </div>
+
+              <div class="cat-card-option" data-cat="laboratorio" onclick="selectFormCategory('laboratorio')">
+                <svg class="icon icon-md" viewBox="0 0 24 24"><path d="M9 3h6"/><path d="M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/></svg>
+                <span class="cat-title">Laboratorio</span>
+              </div>
+
+              <div class="cat-card-option" data-cat="electricidad" onclick="selectFormCategory('electricidad')">
+                <svg class="icon icon-md" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                <span class="cat-title">Eléctrico</span>
+              </div>
+
+              <div class="cat-card-option" data-cat="otro" onclick="selectFormCategory('otro')">
+                <svg class="icon icon-md" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                <span class="cat-title">Otro Equipo</span>
+              </div>
+
+            </div>
+            <input type="hidden" id="formCategory" value="computadora" required>
+          </div>
+
+          <!-- Código con Generador Automático -->
+          <div class="form-group">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <label class="form-label">Código de Bien / Activo Fijo</label>
+              <button type="button" class="btn-secondary" style="height:24px; font-size:10px; padding:0 8px;" onclick="autoGenerateAssetCode()">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                Autogenerar Código
+              </button>
+            </div>
+            <input type="text" id="formCode" class="form-control mono" placeholder="ej. FUNDA-PC-2026-0042" required>
+          </div>
+
+          <!-- Nombre y Descripción -->
+          <div class="form-group">
+            <label class="form-label">Nombre / Descripción del Equipo</label>
+            <input type="text" id="formName" class="form-control" placeholder="ej. Estación de Trabajo HP Z4 G4 / Silla Ergonómica Malla" required>
+          </div>
+
+          <!-- Marca y Modelo -->
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label">Marca de Fabricante</label>
+              <input type="text" id="formBrand" class="form-control" placeholder="ej. Dell, HP, Herman Miller, Lenovo" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Modelo Específico</label>
+              <input type="text" id="formModel" class="form-control" placeholder="ej. OptiPlex 7090, Aeron Classic" required>
+            </div>
+          </div>
+
+          <!-- Serial y Departamento -->
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label">Serial de Fábrica (S/N)</label>
+              <input type="text" id="formSerial" class="form-control mono" placeholder="ej. 8CC2140J2N" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Ubicación / Departamento en FUNDACREDESA</label>
+              <select id="formDepartment" class="form-control" required>
+                <!-- Generated dynamically -->
+              </select>
+            </div>
+          </div>
+
+          <!-- Estado Operativo -->
+          <div class="form-group">
+            <label class="form-label">Estado Operativo Actual</label>
+            <div class="status-radio-group">
+              <label class="status-radio-label selected op" data-status="operativo" onclick="selectFormStatus('operativo')">
+                <span style="width:6px; height:6px; border-radius:50%; background:var(--status-ok);"></span>
+                Operativo
+              </label>
+              <label class="status-radio-label warn" data-status="mantenimiento" onclick="selectFormStatus('mantenimiento')">
+                <span style="width:6px; height:6px; border-radius:50%; background:var(--status-warn);"></span>
+                Mantenimiento
+              </label>
+              <label class="status-radio-label dam" data-status="dañado" onclick="selectFormStatus('dañado')">
+                <span style="width:6px; height:6px; border-radius:50%; background:var(--status-err);"></span>
+                Dañado
+              </label>
+              <label class="status-radio-label desc" data-status="desincorporado" onclick="selectFormStatus('desincorporado')">
+                <span style="width:6px; height:6px; border-radius:50%; background:var(--text-dim);"></span>
+                Desincorporado
+              </label>
+            </div>
+            <input type="hidden" id="formStatus" value="operativo">
+          </div>
+
+          <!-- Custodio y Valor -->
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label">Custodio / Funcionario Responsable</label>
+              <input type="text" id="formResponsible" class="form-control" placeholder="ej. Lic. Carlos Rodríguez" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Valor de Adquisición (USD / BsRef)</label>
+              <input type="number" step="0.01" id="formValue" class="form-control mono" placeholder="ej. 750.00">
+            </div>
+          </div>
+
+          <!-- Fecha y Observaciones -->
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label">Fecha de Adquisición</label>
+              <input type="date" id="formAcquisitionDate" class="form-control mono">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Zona Asignada en Gemelo 3D</label>
+              <input type="text" id="formZonePreview" class="form-control mono" readonly style="color:var(--accent);">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Observaciones / Especificaciones de Hardware</label>
+            <textarea id="formNotes" class="form-control" placeholder="Detalles de configuración, estado físico o requerimientos técnicos..."></textarea>
+          </div>
+
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" onclick="closeAssetModal()">Cancelar</button>
+          <button type="submit" class="btn-action-primary">
+            <svg class="icon" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+            Guardar Bien Nacional
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL: NUEVA SOLICITUD DE TRASPASO
+       ========================================================================== -->
+  <div id="newTransferModal" class="modal-backdrop">
+    <div class="modal-dialog" style="max-width: 620px;">
+      <div class="modal-header">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <svg class="icon" viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+          <span class="mono" style="font-weight:700; font-size:12px;">INICIAR TRASPASO INSTITUCIONAL DE BIEN NACIONAL</span>
+        </div>
+        <button class="sidebar-close-btn" onclick="closeNewTransferModal()">
+          <svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <form id="newTransferForm" onsubmit="handleNewTransferSubmit(event)">
+        <div class="modal-body">
+          <p style="font-size:11.5px; color:var(--text-muted); margin-bottom:14px; line-height:1.4;">
+            El traspaso formal requerirá la autorización de <strong>Presidencia</strong>, constancia del <strong>Custodio Emisor</strong>, aceptación del <strong>Custodio Receptor</strong> y validación de <strong>Bienes Nacionales</strong>.
+          </p>
+
+          <div class="form-group">
+            <label class="form-label" for="transferAssetSearch">Buscar Bien Nacional a Transferir <span style="color:var(--accent); font-size:10px;">(Solo bienes de su departamento)</span></label>
+            <div class="asset-search-wrap">
+              <div class="asset-search-input-wrap">
+                <svg class="icon search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="transferAssetSearch" class="form-control" placeholder="Buscar por código, nombre o serial..." oninput="filterTransferAssets(this.value)" autocomplete="off">
+                <button type="button" id="btnClearTransferAsset" class="btn-clear-asset-search" onclick="clearSelectedTransferAsset()" title="Cambiar bien seleccionado">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+              </div>
+              <input type="hidden" id="transferAssetId" value="">
+              <div id="transferSearchResults" class="asset-search-dropdown"></div>
+            </div>
+            <div id="transferSelectedCard" class="asset-selected-card"></div>
+            <div id="transferAssetInfo" style="font-size:11.5px; color:var(--text-muted); margin-top:4px; font-family:var(--font-mono);"></div>
+          </div>
+
+          <div class="form-grid-2" style="margin-top:12px;">
+            <div class="form-group">
+              <label class="form-label">Dependencia Emisora (Ubicación Actual)</label>
+              <input type="text" id="transferOriginDept" class="form-control" readonly style="background:var(--bg-subtle); color:var(--text-muted);">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Custodio Emisor Actual</label>
+              <input type="text" id="transferOriginCustodian" class="form-control" readonly style="background:var(--bg-subtle); color:var(--text-muted);">
+            </div>
+          </div>
+
+          <div class="form-grid-2" style="margin-top:12px;">
+            <div class="form-group">
+              <label class="form-label" for="transferDestDept">Dependencia Receptora (Nuevo Destino)</label>
+              <select id="transferDestDept" class="form-control" required>
+                <option value="">Seleccione dependencia destino...</option>
+                <!-- Populated by JS -->
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="transferConceptCode">Código de Traspaso</label>
+              <input type="text" id="transferConceptCode" class="form-control mono" inputmode="numeric" pattern="[0-9]*" maxlength="10" autocomplete="off" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-top:12px;">
+            <label class="form-label">Motivo y Justificación Legal / Administrativa del Traspaso</label>
+            <textarea id="transferReason" class="form-control" required rows="3" placeholder="Indique la justificación operativa, necesidad institucional o proyecto que motiva la reasignación física del bien..."></textarea>
+          </div>
+
+          <div class="form-group" style="margin-top:12px;">
+            <label class="form-label">Observaciones Técnicas o Condiciones de Entrega (Opcional)</label>
+            <input type="text" id="transferNotes" class="form-control" placeholder="ej. Equipo entregado con cargador original y accesorios funcionales.">
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" onclick="closeNewTransferModal()">Cancelar</button>
+          <button type="submit" class="btn-action-primary">
+            <svg class="icon" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+            Emitir Solicitud de Traspaso
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL: EXPEDIENTE TÉCNICO Y FIRMAS ELECTRÓNICAS DE TRASPASO
+       ========================================================================== -->
+  <div id="transferDetailModal" class="modal-backdrop">
+    <div class="modal-dialog" style="max-width: 820px;">
+      <div class="modal-header">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          <div style="display:flex; align-items:center; flex-wrap:wrap; gap:8px;">
+            <span class="mono" style="font-weight:700; font-size:13px;" id="detailTransferFolio">ACTA-TRAS-2026-0001</span>
+            <span id="detailTransferCodeBadge" class="transfer-code-badge" style="display:none;"></span>
+            <span id="detailTransferStatusBadge"></span>
+          </div>
+        </div>
+        <button class="sidebar-close-btn" onclick="closeTransferDetailModal()">
+          <svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        
+        <!-- Ficha Resumen del Bien y Traspaso -->
+        <div style="background:var(--bg-subtle); border:1px solid var(--border); border-radius:var(--radius); padding:14px;">
+          <div class="form-grid-2">
+            <div>
+              <span class="label-caps">BIEN NACIONAL EN REASIGNACIÓN</span>
+              <div style="font-weight:700; font-size:13.5px; margin-top:2px;" id="detailAssetName">Workstation Dell Precision</div>
+              <div class="mono" style="font-size:11.5px; color:var(--text-muted); margin-top:2px;">
+                CÓD: <span id="detailAssetCode" style="color:var(--accent);">FUNDA-PC-2026-0001</span> | SERIAL: <span id="detailAssetSerial">DP58-9941</span>
+              </div>
+            </div>
+            <div>
+              <span class="label-caps">RUTA DE TRANSFERENCIA</span>
+              <div class="route-cell" style="margin-top:4px;">
+                <span class="route-tag" id="detailOriginDept">TIC</span>
+                <span class="route-arrow">➔</span>
+                <span class="route-tag" id="detailDestDept" style="border-color:var(--accent);">Presidencia</span>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:12px; border-top:1px solid var(--border); padding-top:8px;">
+            <span class="label-caps">JUSTIFICACIÓN OPERATIVA / LEGAL</span>
+            <p style="font-size:12.5px; color:var(--text-main); margin-top:3px; line-height:1.45;" id="detailReason"></p>
+            <div id="detailCancelReasonBox" style="display:none; margin-top:8px; padding:8px 10px; border-radius:4px; background:var(--status-err-bg); border:1px solid var(--status-err-border); color:var(--status-err); font-size:12px;"></div>
+          </div>
+        </div>
+
+        <!-- 4 Electronic Signature Cards Grid -->
+        <div style="margin-top:18px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="label-caps">CIRCULACIÓN Y CONFORMIDAD DE FIRMAS ELECTRÓNICAS (4 NIVELES)</span>
+            <span class="mono" style="font-size:10.5px; color:var(--text-muted);" id="detailSignaturesCount">2/4 FIRMADAS</span>
+          </div>
+
+          <div class="sig-cards-grid">
+            
+            <!-- 1. Presidencia -->
+            <div class="sig-card" id="cardSigPresidencia">
+              <div>
+                <div class="sig-card-header">
+                  <div class="sig-card-role-title">
+                    <svg class="icon icon-sm" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+                    1. Presidencia (Máxima Autoridad)
+                  </div>
+                  <span id="badgeSigPresidencia" class="badge-status badge-iniciado">Pendiente</span>
+                </div>
+                <p class="sig-card-desc" style="margin-top:6px;">
+                  Autorización ejecutiva de la máxima autoridad de FUNDACREDESA según Ley Orgánica de Bienes Públicos.
+                </p>
+              </div>
+
+              <div id="contentSigPresidencia">
+                <!-- Injected by JS: Signer info OR Sign button -->
+              </div>
+            </div>
+
+            <!-- 2. Custodio Emisor -->
+            <div class="sig-card" id="cardSigEmisor">
+              <div>
+                <div class="sig-card-header">
+                  <div class="sig-card-role-title">
+                    <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
+                    2. Custodio Emisor (Entrega)
+                  </div>
+                  <span id="badgeSigEmisor" class="badge-status badge-iniciado">Pendiente</span>
+                </div>
+                <p class="sig-card-desc" style="margin-top:6px;">
+                  Constancia de entrega física y desconexión formal suscrita por el custodio de la dependencia de origen.
+                </p>
+              </div>
+
+              <div id="contentSigEmisor">
+                <!-- Injected by JS -->
+              </div>
+            </div>
+
+            <!-- 3. Custodio Receptor -->
+            <div class="sig-card" id="cardSigReceptor">
+              <div>
+                <div class="sig-card-header">
+                  <div class="sig-card-role-title">
+                    <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                    3. Custodio Receptor (Recepción)
+                  </div>
+                  <span id="badgeSigReceptor" class="badge-status badge-iniciado">Pendiente</span>
+                </div>
+                <p class="sig-card-desc" style="margin-top:6px;">
+                  Aceptación formal de custodia y constatación del estado operativo en la dependencia de destino.
+                </p>
+              </div>
+
+              <div id="contentSigReceptor">
+                <!-- Injected by JS -->
+              </div>
+            </div>
+
+            <!-- 4. Coord. Bienes Nacionales -->
+            <div class="sig-card" id="cardSigBienes">
+              <div>
+                <div class="sig-card-header">
+                  <div class="sig-card-role-title">
+                    <svg class="icon icon-sm" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    4. Coord. Bienes Nacionales
+                  </div>
+                  <span id="badgeSigBienes" class="badge-status badge-iniciado">Pendiente</span>
+                </div>
+                <p class="sig-card-desc" style="margin-top:6px;">
+                  Validación final, registro en el Libro de Bienes Nacionales y actualización patrimonial institucional.
+                </p>
+              </div>
+
+              <div id="contentSigBienes">
+                <!-- Injected by JS -->
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+
+      <div class="modal-footer" style="justify-content:space-between;">
+        <div>
+          <button type="button" class="btn-secondary" id="btnCancelTransferAction" onclick="cancelCurrentTransfer()" style="color:var(--status-err); border-color:var(--status-err-border);">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+            Cancelar Solicitud
+          </button>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button type="button" class="btn-secondary" onclick="verifyCurrentTransferSignatures()" title="Comprobar sellos criptográficos HMAC-SHA256">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            Verificar HMAC
+          </button>
+          <button type="button" class="btn-secondary" id="btnPrintTransferModal" onclick="printCurrentTransferActa()">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            Imprimir Acta de Traspaso
+          </button>
+          <button type="button" class="btn-secondary" onclick="closeTransferDetailModal()">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL: ADMINISTRACIÓN DE USUARIOS Y ROLES (ADMIN PANEL)
+       ========================================================================== -->
+  <div id="userManagementModal" class="modal-backdrop">
+    <div class="modal-dialog" style="max-width: 980px;">
+      <div class="modal-header">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span class="mono" style="font-weight:700; font-size:12px;">ADMINISTRACIÓN DE USUARIOS, OFICINAS Y ROLES</span>
+        </div>
+        <button class="sidebar-close-btn" onclick="closeUserManagementModal()">
+          <svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="user-management-grid">
+          
+          <!-- Formulario de Creación / Edición de Usuario -->
+          <div style="background:var(--bg-subtle); border:1px solid var(--border); border-radius:var(--radius); padding:16px;">
+            <span class="label-caps" id="userFormTitle">REGISTRAR NUEVO FUNCIONARIO</span>
+            
+            <form id="userAdminForm" onsubmit="handleUserFormSubmit(event)" style="margin-top:12px;">
+              <input type="hidden" id="userFormEditingId" value="">
+
+              <div class="form-group">
+                <label class="form-label">Nombre y Apellido del Funcionario</label>
+                <input type="text" id="userFormName" class="form-control" placeholder="ej. Coord. Tecnologías de la Información" required>
+              </div>
+
+              <div class="form-group" style="margin-top:10px;">
+                <label class="form-label">Nombre de Usuario (Login)</label>
+                <input type="text" id="userFormUsername" class="form-control mono" placeholder="ej. coord.tic" required autocomplete="username">
+              </div>
+
+              <div class="form-group" style="margin-top:10px;">
+                <label class="form-label">Contraseña de Seguridad</label>
+                <input type="password" id="userFormPassword" class="form-control" placeholder="••••••••" autocomplete="new-password">
+                <span style="font-size:9.5px; color:var(--text-muted); display:block; margin-top:2px;">(Dejar en blanco al editar para no cambiar)</span>
+              </div>
+
+              <div class="form-group" style="margin-top:10px;">
+                <label class="form-label">Departamento / Oficina Asignada</label>
+                <select id="userFormDepartment" class="form-control" required>
+                  <!-- Populated by JS from FUNDA_DEPARTMENTS -->
+                </select>
+              </div>
+
+              <div class="form-group" style="margin-top:10px;">
+                <label class="form-label">Rol Institucional / Atribución</label>
+                <select id="userFormRole" class="form-control" required>
+                  <option value="user">Custodio Departamental (Usuario)</option>
+                  <option value="bienes_nacionales">Coordinación de Bienes Nacionales</option>
+                  <option value="admin">Administrador del Sistema</option>
+                  <option value="presidencia">Presidencia (Jefa Máxima)</option>
+                </select>
+              </div>
+
+              <div style="display:flex; gap:8px; margin-top:18px;">
+                <button type="submit" class="btn-action-primary" style="flex:1; justify-content:center;">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                  Guardar Funcionario
+                </button>
+                <button type="button" class="btn-secondary" id="btnCancelUserEdit" style="display:none;" onclick="resetUserForm()">
+                  Cancelar
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Tabla de Usuarios Registrados -->
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <span class="label-caps">FUNCIONARIOS CON ACCESO AL SISTEMA</span>
+              <span class="mono" style="font-size:10px; color:var(--text-muted);" id="usersCountBadge">4 USUARIOS</span>
+            </div>
+
+            <div class="table-container" style="max-height: 420px; overflow-y:auto;">
+              <table class="inventory-table">
+                <thead>
+                  <tr>
+                    <th>USUARIO</th>
+                    <th>NOMBRE Y APELLIDO</th>
+                    <th>DEPARTAMENTO</th>
+                    <th>ROL</th>
+                    <th style="text-align:right;">ACCIONES</th>
+                  </tr>
+                </thead>
+                <tbody id="usersTableBody">
+                  <!-- Rendered by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" onclick="closeUserManagementModal()">Cerrar Panel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL: CAMBIO DE CONTRASEÑA PERSONAL
+       ========================================================================== -->
+  <div id="changePasswordModal" class="modal-backdrop">
+    <div class="modal-dialog" style="max-width: 440px;">
+      <div class="modal-header">
+        <span class="mono" style="font-weight:700; font-size:12px;">CAMBIAR CONTRASEÑA PERSONAL</span>
+        <button class="sidebar-close-btn" onclick="closeChangePasswordModal()">
+          <svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form id="changePasswordForm" onsubmit="handleChangePasswordSubmit(event)">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="cpCurrentPassword">Contraseña Actual</label>
+            <input type="password" id="cpCurrentPassword" class="form-control" required autocomplete="current-password">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="cpNewPassword">Nueva Contraseña (mínimo 8 caracteres)</label>
+            <input type="password" id="cpNewPassword" class="form-control" minlength="8" required autocomplete="new-password">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="cpConfirmPassword">Confirmar Nueva Contraseña</label>
+            <input type="password" id="cpConfirmPassword" class="form-control" minlength="8" required autocomplete="new-password">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" onclick="closeChangePasswordModal()">Cancelar</button>
+          <button type="submit" class="btn-action-primary">Actualizar Contraseña</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL: REGISTRO DE MANTENIMIENTO SUDEBIP
+       ========================================================================== -->
+  <div id="maintenanceModal" class="modal-backdrop">
+    <div class="modal-dialog" style="max-width: 600px;">
+      <div class="modal-header">
+        <span class="mono" style="font-weight:700; font-size:12px;">REGISTRAR MANTENIMIENTO SUDEBIP</span>
+        <button class="sidebar-close-btn" onclick="closeMaintenanceModal()">
+          <svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form id="maintenanceForm" onsubmit="handleMaintenanceSubmit(event)">
+        <div class="modal-body">
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="mntScope">Ficha SUDEBIP</label>
+              <select id="mntScope" class="form-control" required>
+                <option value="muebles">Bienes Muebles</option>
+                <option value="inmuebles">Inmuebles</option>
+                <option value="transporte">Transporte</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="mntType">Tipo de Mantenimiento</label>
+              <select id="mntType" class="form-control" required>
+                <option value="preventivo">Mantenimiento Preventivo</option>
+                <option value="correctivo">Mantenimiento Correctivo</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="mntAssetId">Vincular a Bien del Inventario (Opcional)</label>
+            <select id="mntAssetId" class="form-control" onchange="onMaintenanceAssetChange(this.value)">
+              <option value="">— No vinculado / General —</option>
+            </select>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="mntSpec">Especificación del Bien / Inmueble / Unidad</label>
+              <input type="text" id="mntSpec" class="form-control" placeholder="ej. QTA CALEI / Impresora HP" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="mntAssetCode">Código del Bien</label>
+              <input type="text" id="mntAssetCode" class="form-control mono" placeholder="ej. FUNDA-IMP-2026-0001">
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="mntLocationOrType">Ubicación / Tipo Transporte</label>
+              <input type="text" id="mntLocationOrType" class="form-control" placeholder="ej. ALTAMIRA / Terrestre">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="mntCostBs">Costo (Bs.)</label>
+              <input type="number" step="0.01" min="0" id="mntCostBs" class="form-control mono" value="0">
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="mntDate">Fecha del Mantenimiento</label>
+              <input type="date" id="mntDate" class="form-control mono" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="mntMaterials">Materiales Empleados</label>
+              <input type="text" id="mntMaterials" class="form-control" placeholder="Repuestos, insumos, pintura...">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="mntActivity">Actividad Realizada</label>
+            <textarea id="mntActivity" class="form-control" rows="2" required placeholder="Descripción técnica del mantenimiento ejecutado..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" onclick="closeMaintenanceModal()">Cancelar</button>
+          <button type="submit" class="btn-action-primary">Guardar Mantenimiento</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL DE CONFIRMACIÓN ELEGANTE (REEMPLAZA confirm())
+       ========================================================================== -->
+  <div id="confirmModal" class="modal-backdrop">
+    <div class="confirm-dialog">
+      <div class="confirm-title" id="confirmTitle">
+        <svg class="icon icon-sm" style="color:var(--accent);" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span>Confirmar Acción</span>
+      </div>
+      <div class="confirm-msg" id="confirmMsg">¿Desea continuar con esta operación?</div>
+      <div class="confirm-footer">
+        <button type="button" class="btn-secondary" id="confirmCancelBtn" onclick="closeConfirmModal(false)">Cancelar</button>
+        <button type="button" class="btn-action-primary" id="confirmOkBtn" onclick="closeConfirmModal(true)">Aceptar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenedor Global de Toasts -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- ==========================================================================
+       PLANTILLA 1: ACTA OFICIAL DE INVENTARIO CON 4 FIRMAS (IMPRESIÓN)
+       ========================================================================== -->
+  <div id="printActaTemplate">
+    <div class="acta-header">
+      <div class="acta-header-logo-wrap">
+        <img src="cabecero_block_fundacredesa_06_11_26-02.jpg" alt="Cabecero Oficial FUNDACREDESA – SUDEBIP" class="acta-header-logo-img">
+      </div>
+      <p style="font-size:9pt; margin-top:6px; font-family:var(--font-mono); font-weight:700;" id="actaPrintReportTitle">
+        ACTA OFICIAL DE VERIFICACIÓN E INSPECCIÓN FÍSICA DE BIENES NACIONALES — EJERCICIO FISCAL 2026
+      </p>
+      <p style="font-size:8pt; color:#333; margin-top:2px; font-family:var(--font-mono);">
+        Código RGBP: <strong>NAC-EJE-FUE-00439</strong> &nbsp;|&nbsp; Responsable Patrimonial: <strong>MARGARITA GONZALEZ</strong>
+      </p>
+      <p style="font-size:8.5pt; color:#444; margin-top:4px;" id="actaPrintDate">FECHA DE EMISIÓN: 27/10/2026</p>
+    </div>
+
+    <div class="acta-meta-box" id="actaPrintFiltersBox">
+      <span>PARÁMETROS DEL ACTA: INVENTARIO CONSOLIDADO GENERAL</span>
+      <span id="actaFolioCode">FOLIO: ACTA-INV-2026-0001</span>
+    </div>
+
+    <p style="font-size:9pt; text-align:justify; margin-bottom:12px; line-height:1.45;">
+      En el día de hoy, se hace constar formalmente la relación de los Activos Fijos y Bienes Nacionales detallados a continuación, debidamente geolocalizados y registrados en el Gemelo Digital Institucional de FUNDACREDESA, bajo el amparo de la Ley Orgánica de Bienes Públicos de la República Bolivariana de Venezuela.
+    </p>
+
+    <div id="actaTableContainer">
+      <!-- Injected by JS before print -->
+    </div>
+
+    <div class="acta-signatures-4">
+      <div>
+        <div class="sig-box-print">
+          <div class="sig-box-signed">AUTORIZADO Y CONFORME</div>
+          <strong>DRA. NADIA ORTIZ</strong><br>
+          PRESIDENCIA DE FUNDACREDESA<br>
+          <span class="sig-box-seal">Sello Digital Presidencia</span>
+        </div>
+      </div>
+      <div>
+        <div class="sig-box-print">
+          <div class="sig-box-signed">REGISTRO Y VALIDACIÓN</div>
+          <strong>COORD. DE BIENES NACIONALES</strong><br>
+          UNIDAD DE CONTROL PATRIMONIAL<br>
+          <span class="sig-box-seal">Sello Oficial SUDEBIP</span>
+        </div>
+      </div>
+      <div>
+        <div class="sig-box-print">
+          <div class="sig-box-signed">VERIFICACIÓN POSTERIOR</div>
+          <strong>AUDITORÍA INTERNA</strong><br>
+          CONTROL FISCAL Y ADMINISTRACIÓN<br>
+          <span class="sig-box-seal">Conformidad de Folio</span>
+        </div>
+      </div>
+      <div>
+        <div class="sig-box-print">
+          <div class="sig-box-signed">CUSTODIA ASIGNADA</div>
+          <strong>CUSTODIO DE ÁREA / DIRECCIÓN</strong><br>
+          RECEPCIÓN Y RESGUARDO FÍSICO<br>
+          <span class="sig-box-seal">Constancia de Verificación</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       PLANTILLA 2: ACTA OFICIAL DE TRASPASO Y REASIGNACIÓN (IMPRESIÓN)
+       ========================================================================== -->
+  <div id="printTransferActaTemplate">
+    <div class="acta-header">
+      <div class="acta-header-logo-wrap">
+        <img src="cabecero_block_fundacredesa_06_11_26-02.jpg" alt="Cabecero Oficial FUNDACREDESA – SUDEBIP" class="acta-header-logo-img">
+      </div>
+      <p style="font-size:10pt; margin-top:6px; font-family:var(--font-mono); font-weight:700;">
+        ACTA OFICIAL DE TRASPASO, REASIGNACIÓN Y CUSTODIA DE BIENES NACIONALES
+      </p>
+      <p style="font-size:8pt; color:#333; margin-top:2px; font-family:var(--font-mono);">
+        Código RGBP: <strong>NAC-EJE-FUE-00439</strong> &nbsp;|&nbsp; Responsable Patrimonial: <strong>MARGARITA GONZALEZ</strong>
+      </p>
+      <p style="font-size:8.5pt; color:#444; margin-top:4px;" id="printTransferDate">FECHA DE EMISIÓN: 27/10/2026</p>
+    </div>
+
+    <div class="acta-meta-box">
+      <span>FOLIO: <strong id="printTransferFolio" style="color:#000;">ACTA-TRAS-2026-0001</strong></span>
+      <span id="printTransferConceptCodeWrap" style="display:none;">CÓDIGO DE TRASPASO: <strong id="printTransferConceptCode" style="color:#000;"></strong></span>
+      <span>ESTADO: <strong id="printTransferStatus">COMPLETADO</strong></span>
+    </div>
+
+    <p style="font-size:9pt; text-align:justify; margin-bottom:12px; line-height:1.45;">
+      En cumplimiento con las disposiciones de la Ley Orgánica de Bienes Públicos y las normas de control interno de FUNDACREDESA, se formaliza el presente acto administrativo de transferencia y reasignación de custodia del Bien Nacional que se describe a continuación:
+    </p>
+
+    <!-- Detalle del Bien Transferido -->
+    <div style="border:1px solid #000; margin-bottom:12px; font-size:8.5pt;">
+      <div style="background:#EEE; padding:6px 10px; font-weight:700; border-bottom:1px solid #000; font-family:var(--font-mono);">
+        I. ESPECIFICACIONES TÉCNICAS DEL BIEN NACIONAL
+      </div>
+      <div style="padding:10px; display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+        <div><strong>CÓDIGO DE BIEN:</strong> <span id="printTransferAssetCode" style="font-family:monospace;"></span></div>
+        <div><strong>CATEGORÍA:</strong> <span id="printTransferAssetCat"></span></div>
+        <div><strong>DENOMINACIÓN / NOMBRE:</strong> <span id="printTransferAssetName"></span></div>
+        <div><strong>SERIAL DE FÁBRICA:</strong> <span id="printTransferAssetSerial" style="font-family:monospace;"></span></div>
+        <div><strong>MARCA Y MODELO:</strong> <span id="printTransferAssetBrandModel"></span></div>
+        <div><strong>VALOR PATRIMONIAL EN LIBROS:</strong> <span id="printTransferAssetValue"></span></div>
+      </div>
+    </div>
+
+    <!-- Dependencias Intervinientes -->
+    <div style="border:1px solid #000; margin-bottom:12px; font-size:8.5pt;">
+      <div style="background:#EEE; padding:6px 10px; font-weight:700; border-bottom:1px solid #000; font-family:var(--font-mono);">
+        II. TRASLADO ENTRE UNIDADES ORGÁNICAS
+      </div>
+      <div style="padding:10px; display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+        <div><strong>UNIDAD EMISORA (ORIGEN):</strong> <br><span id="printTransferOrigin" style="font-weight:600;"></span></div>
+        <div><strong>UNIDAD RECEPTORA (DESTINO):</strong> <br><span id="printTransferDest" style="font-weight:600;"></span></div>
+      </div>
+    </div>
+
+    <!-- Justificación -->
+    <div style="border:1px solid #000; margin-bottom:12px; font-size:8.5pt;">
+      <div style="background:#EEE; padding:6px 10px; font-weight:700; border-bottom:1px solid #000; font-family:var(--font-mono);">
+        III. MOTIVO Y JUSTIFICACIÓN ADMINISTRATIVA
+      </div>
+      <div style="padding:10px; text-align:justify; line-height:1.4;" id="printTransferReasonText"></div>
+    </div>
+
+    <p style="font-size:8.5pt; text-align:justify; margin-bottom:14px; line-height:1.4;">
+      <strong>CLÁUSULA DE CUSTODIA:</strong> La Unidad Receptora asume a partir de la firma de este acto la total responsabilidad administrativa, resguardo, integridad física y preservación del bien antes individualizado, quedando sujeto a las auditorías ordinarias de la Coordinación de Bienes Nacionales.
+    </p>
+
+    <!-- 4 Bloques Oficiales de Firmas de Traspaso -->
+    <div class="acta-signatures-4" id="printTransferSignaturesBlock">
+      <div>
+        <div class="sig-box-print">
+          <div class="sig-box-signed" id="printSigStatusPresidencia">AUTORIZADO</div>
+          <strong id="printSigNamePresidencia">DRA. NADIA ORTIZ</strong><br>
+          PRESIDENCIA FUNDACREDESA<br>
+          <span class="sig-box-seal" id="printSigDatePresidencia">Firma Electrónica Certificada</span>
+        </div>
+      </div>
+      <div>
+        <div class="sig-box-print">
+          <div class="sig-box-signed" id="printSigStatusEmisor">ENTREGA CONFORME</div>
+          <strong id="printSigNameEmisor">CUSTODIO EMISOR</strong><br>
+          DEPENDENCIA CEDENTE<br>
+          <span class="sig-box-seal" id="printSigDateEmisor">Constancia de Entrega</span>
+        </div>
+      </div>
+      <div>
+        <div class="sig-box-print">
+          <div class="sig-box-signed" id="printSigStatusReceptor">RECEPCIÓN CONFORME</div>
+          <strong id="printSigNameReceptor">CUSTODIO RECEPTOR</strong><br>
+          DEPENDENCIA RECEPTORA<br>
+          <span class="sig-box-seal" id="printSigDateReceptor">Constancia de Resguardo</span>
+        </div>
+      </div>
+      <div>
+        <div class="sig-box-print">
+          <div class="sig-box-signed" id="printSigStatusBienes">VALIDADO Y ASIGNADO</div>
+          <strong id="printSigNameBienes">COORD. BIENES NACIONALES</strong><br>
+          CONTROL PATRIMONIAL<br>
+          <span class="sig-box-seal" id="printSigDateBienes">Libro Oficial de Bienes</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       PLANTILLA 3: FICHA DE MANTENIMIENTO DE BIENES MUEBLES (SUDEBIP)
+       ========================================================================== -->
+  <div id="printFichaMueblesTemplate">
+    <div class="acta-header">
+      <div class="acta-header-logo-wrap">
+        <img src="cabecero_block_fundacredesa_06_11_26-02.jpg" alt="Cabecero Oficial FUNDACREDESA – SUDEBIP" class="acta-header-logo-img">
+      </div>
+      <div class="sudebip-sheet-title">FICHA DE MANTENIMIENTO DE BIENES MUEBLES</div>
+    </div>
+
+    <!-- Datos del Órgano o Ente -->
+    <table class="sudebip-meta-table">
+      <thead>
+        <tr>
+          <th style="width:18%;">Código del Órgano o Ente RGBP</th>
+          <th style="width:25%;">Nombre del Órgano o Ente</th>
+          <th style="width:25%;">Nombre del responsable patrimonial</th>
+          <th style="width:16%;">¿Tiene disponibilidad presupuestaria para mantenimiento?</th>
+          <th style="width:16%;">¿En caso de insuficiencia presupuestaria, informó a la Sudebip?</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="font-family:monospace; font-weight:700;">NAC-EJE-FUE-00439</td>
+          <td style="font-weight:700;">FUNDACREDESA</td>
+          <td style="font-weight:700;">MARGARITA GONZALEZ</td>
+          <td>Sí &nbsp;☒&nbsp;&nbsp; No &nbsp;☐</td>
+          <td>Sí &nbsp;☐&nbsp;&nbsp; No &nbsp;☒</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Tabla Principal de Mantenimiento de Bienes Muebles -->
+    <table class="sudebip-grid-table">
+      <thead>
+        <tr>
+          <th style="width:16%;">Especificación del mueble</th>
+          <th style="width:12%;">Código del bien</th>
+          <th style="width:14%;">Tipo de mantenimiento</th>
+          <th style="width:26%;">Actividad realizada</th>
+          <th style="width:18%;">Materiales empleados</th>
+          <th style="width:10%; text-align:right;">Costo (Bs.)</th>
+          <th style="width:10%; text-align:center;">Fecha del mantenimiento</th>
+        </tr>
+      </thead>
+      <tbody id="fichaMueblesTableBody">
+        <!-- Populated dynamically from /api/maintenances -->
+      </tbody>
+    </table>
+
+    <!-- Otros datos de interés (Fila 94 en Excel) -->
+    <div style="border:1.5px solid #002060; margin-top:8px;">
+      <div class="sudebip-section-header">OTROS DATOS DE INTERES</div>
+      <div style="padding:6px 10px; font-family:'Times New Roman', serif; font-size:8pt; line-height:1.35; color:#222;">
+        Los mantenimientos preventivos y correctivos han sido realizados conforme a las especificaciones técnicas requeridas para la conservación y vida útil del patrimonio mueble de FUNDACREDESA, bajo custodia de la Coordinación de Bienes Nacionales.
+      </div>
+    </div>
+
+    <!-- Firmas Oficiales SUDEBIP -->
+    <div class="acta-signatures-4" style="margin-top:20px;">
+      <div>
+        <div class="sig-box-print">
+          <div class="sig-box-signed">ELABORADO POR</div>
+          <strong>COORD. DE BIENES NACIONALES</strong><br>
+          UNIDAD DE CONTROL PATRIMONIAL<br>
+          <span class="sig-box-seal">FUNDACREDESA</span>
+        </div>
+      </div>
+      <div>
+        <div class="sig-box-print">
+          <div class="sig-box-signed">RESPONSABLE PATRIMONIAL</div>
+          <strong>MARGARITA GONZALEZ</strong><br>
+          RESPONSABLE PATRIMONIAL<br>
+          <span class="sig-box-seal">Sello Oficial SUDEBIP</span>
+        </div>
+      </div>
+      <div>
+        <div class="sig-box-print">
+          <div class="sig-box-signed">VALIDACIÓN TÉCNICA</div>
+          <strong>AUDITORÍA INTERNA</strong><br>
+          CONTROL FISCAL Y ADMINISTRACIÓN<br>
+          <span class="sig-box-seal">Conformidad de Folio</span>
+        </div>
+      </div>
+      <div>
+        <div class="sig-box-print">
+          <div class="sig-box-signed">AUTORIZADO</div>
+          <strong>PRESIDENCIA FUNDACREDESA</strong><br>
+          DIRECCIÓN EJECUTIVA<br>
+          <span class="sig-box-seal">Sello Presidencia</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:14px; font-size:7pt; font-family:var(--font-mono); color:#555; text-align:center; border-top:1px solid #ccc; padding-top:5px;">
+      Ficha elaborada conforme al Artículo 28 del Reglamento Parcial N° 1 de la Ley Orgánica de Bienes Públicos · SUDEBIP · NAC-EJE-FUE-00439
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       PLANTILLA 4: FICHA DE MANTENIMIENTO DE INMUEBLES (SUDEBIP)
+       ========================================================================== -->
+  <div id="printFichaInmueblesTemplate">
+    <div class="acta-header">
+      <div class="acta-header-logo-wrap">
+        <img src="cabecero_block_fundacredesa_06_11_26-02.jpg" alt="Cabecero Oficial FUNDACREDESA – SUDEBIP" class="acta-header-logo-img">
+      </div>
+      <div class="sudebip-sheet-title">FICHA DE MANTENIMIENTO DE INMUEBLES</div>
+    </div>
+
+    <!-- Datos del Órgano o Ente -->
+    <table class="sudebip-meta-table">
+      <thead>
+        <tr>
+          <th style="width:18%;">Código del Órgano o Ente RGBP</th>
+          <th style="width:25%;">Nombre del Órgano o Ente</th>
+          <th style="width:25%;">Nombre del responsable patrimonial</th>
+          <th style="width:16%;">¿Tiene disponibilidad presupuestaria para mantenimiento?</th>
+          <th style="width:16%;">¿En caso de insuficiencia presupuestaria, informó a la Sudebip?</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="font-family:monospace; font-weight:700;">NAC-EJE-FUE-00439</td>
+          <td style="font-weight:700;">FUNDACREDESA</td>
+          <td style="font-weight:700;">MARGARITA GONZALEZ</td>
+          <td>Sí &nbsp;☒&nbsp;&nbsp; No &nbsp;☐</td>
+          <td>Sí &nbsp;☐&nbsp;&nbsp; No &nbsp;☒</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Tabla Principal de Mantenimiento de Inmuebles -->
+    <table class="sudebip-grid-table">
+      <thead>
+        <tr>
+          <th style="width:13%;">Especificación inmueble</th>
+          <th style="width:12%;">Ubicación georreferenciada</th>
+          <th style="width:10%;">Código del bien</th>
+          <th style="width:13%;">Tipo de mantenimiento</th>
+          <th style="width:26%;">Actividad realizada</th>
+          <th style="width:16%;">Materiales empleados</th>
+          <th style="width:10%; text-align:right;">Costo (Bs.)</th>
+          <th style="width:10%; text-align:center;">Fecha</th>
+        </tr>
+      </thead>
+      <tbody id="fichaInmueblesTableBody">
+        <!-- Populated dynamically from /api/maintenances -->
+      </tbody>
+    </table>
+
+    <!-- Otros datos de interés (Fila 94 en Excel) -->
+    <div style="border:1.5px solid #002060; margin-top:8px;">
+      <div class="sudebip-section-header">OTROS DATOS DE INTERES</div>
+      <div style="padding:6px 10px; font-family:'Times New Roman', serif; font-size:8pt; line-height:1.35; color:#222;">
+        Inmueble Quinta Calei, sede oficial de FUNDACREDESA en Altamira, Caracas. Las obras ejecutadas cuentan con las inspecciones técnicas y aprobaciones administrativas correspondientes.
+      </div>
+    </div>
+
+    <!-- Firmas Oficiales SUDEBIP -->
+    <div class="acta-signatures-4" style="margin-top:20px;">
+      <div>
+        <div class="sig-box-print">
+          <div class="sig-box-signed">ELABORADO POR</div>
+          <strong>COORD. DE BIENES NACIONALES</strong><br>
+          UNIDAD DE CONTROL PATRIMONIAL<br>
+          <span class="sig-box-seal">FUNDACREDESA</span>
+        </div>
+      </div>
+      <div>
+        <div class="sig-box-print">
+          <div class="sig-box-signed">RESPONSABLE PATRIMONIAL</div>
+          <strong>MARGARITA GONZALEZ</strong><br>
+          RESPONSABLE PATRIMONIAL<br>
+          <span class="sig-box-seal">Sello Oficial SUDEBIP</span>
+        </div>
+      </div>
+      <div>
+        <div class="sig-box-print">
+          <div class="sig-box-signed">VALIDACIÓN TÉCNICA</div>
+          <strong>AUDITORÍA INTERNA</strong><br>
+          CONTROL FISCAL Y ADMINISTRACIÓN<br>
+          <span class="sig-box-seal">Conformidad de Folio</span>
+        </div>
+      </div>
+      <div>
+        <div class="sig-box-print">
+          <div class="sig-box-signed">AUTORIZADO</div>
+          <strong>PRESIDENCIA FUNDACREDESA</strong><br>
+          DIRECCIÓN EJECUTIVA<br>
+          <span class="sig-box-seal">Sello Presidencia</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:14px; font-size:7pt; font-family:var(--font-mono); color:#555; text-align:center; border-top:1px solid #ccc; padding-top:5px;">
+      Ficha elaborada conforme al Artículo 28 del Reglamento Parcial N° 1 de la Ley Orgánica de Bienes Públicos · SUDEBIP · NAC-EJE-FUE-00439
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       PLANTILLA 5: FICHA DE MANTENIMIENTO DE TRANSPORTE (SUDEBIP)
+       ========================================================================== -->
+  <div id="printFichaTransporteTemplate">
+    <div class="acta-header">
+      <div class="acta-header-logo-wrap">
+        <img src="cabecero_block_fundacredesa_06_11_26-02.jpg" alt="Cabecero Oficial FUNDACREDESA – SUDEBIP" class="acta-header-logo-img">
+      </div>
+      <div class="sudebip-sheet-title">FICHA DE MANTENIMIENTO DE TRANSPORTE</div>
+    </div>
+
+    <!-- Datos del Órgano o Ente -->
+    <table class="sudebip-meta-table">
+      <thead>
+        <tr>
+          <th style="width:18%;">Código del Órgano o Ente RGBP</th>
+          <th style="width:25%;">Nombre del Órgano o Ente</th>
+          <th style="width:25%;">Nombre del responsable patrimonial</th>
+          <th style="width:16%;">¿Tiene disponibilidad presupuestaria para mantenimiento?</th>
+          <th style="width:16%;">¿En caso de insuficiencia presupuestaria, informó a la Sudebip?</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="font-family:monospace; font-weight:700;">NAC-EJE-FUE-00439</td>
+          <td style="font-weight:700;">FUNDACREDESA</td>
+          <td style="font-weight:700;">MARGARITA GONZALEZ</td>
+          <td>Sí &nbsp;☒&nbsp;&nbsp; No &nbsp;☐</td>
+          <td>Sí &nbsp;☐&nbsp;&nbsp; No &nbsp;☒</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Tabla Principal de Mantenimiento de Transporte -->
+    <table class="sudebip-grid-table">
+      <thead>
+        <tr>
+          <th style="width:12%;">Tipo de transporte</th>
+          <th style="width:18%;">Especificación del transporte (Especifique)</th>
+          <th style="width:10%;">Código del bien</th>
+          <th style="width:13%;">Tipo de mantenimiento</th>
+          <th style="width:23%;">Actividad realizada</th>
+          <th style="width:14%;">Materiales empleados</th>
+          <th style="width:10%; text-align:right;">Costo (Bs.)</th>
+          <th style="width:10%; text-align:center;">Fecha</th>
+        </tr>
+      </thead>
+      <tbody id="fichaTransporteTableBody">
+        <!-- Populated dynamically from /api/maintenances -->
+      </tbody>
+    </table>
+
+    <!-- Otros datos de interés (Fila 94 en Excel) -->
+    <div style="border:1.5px solid #002060; margin-top:8px;">
+      <div class="sudebip-section-header">OTROS DATOS DE INTERES</div>
+      <div style="padding:6px 10px; font-family:'Times New Roman', serif; font-size:8pt; line-height:1.35; color:#222;">
+        Parque automotor y unidades de transporte y soporte logístico al servicio de FUNDACREDESA. Mantenimientos certificados bajo inspección vehicular preventiva y correctiva.
+      </div>
+    </div>
+
+    <!-- Firmas Oficiales SUDEBIP -->
+    <div class="acta-signatures-4" style="margin-top:20px;">
+      <div>
+        <div class="sig-box-print">
+          <div class="sig-box-signed">ELABORADO POR</div>
+          <strong>COORD. DE BIENES NACIONALES</strong><br>
+          UNIDAD DE CONTROL PATRIMONIAL<br>
+          <span class="sig-box-seal">FUNDACREDESA</span>
+        </div>
+      </div>
+      <div>
+        <div class="sig-box-print">
+          <div class="sig-box-signed">RESPONSABLE PATRIMONIAL</div>
+          <strong>MARGARITA GONZALEZ</strong><br>
+          RESPONSABLE PATRIMONIAL<br>
+          <span class="sig-box-seal">Sello Oficial SUDEBIP</span>
+        </div>
+      </div>
+      <div>
+        <div class="sig-box-print">
+          <div class="sig-box-signed">VALIDACIÓN TÉCNICA</div>
+          <strong>AUDITORÍA INTERNA</strong><br>
+          CONTROL FISCAL Y ADMINISTRACIÓN<br>
+          <span class="sig-box-seal">Conformidad de Folio</span>
+        </div>
+      </div>
+      <div>
+        <div class="sig-box-print">
+          <div class="sig-box-signed">AUTORIZADO</div>
+          <strong>PRESIDENCIA FUNDACREDESA</strong><br>
+          DIRECCIÓN EJECUTIVA<br>
+          <span class="sig-box-seal">Sello Presidencia</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:14px; font-size:7pt; font-family:var(--font-mono); color:#555; text-align:center; border-top:1px solid #ccc; padding-top:5px;">
+      Ficha elaborada conforme al Artículo 28 del Reglamento Parcial N° 1 de la Ley Orgánica de Bienes Públicos · SUDEBIP · NAC-EJE-FUE-00439
+    </div>
+  </div>
+
+  <!-- Módulo Orquestador Principal ES Modules -->
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

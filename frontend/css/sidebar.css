@@ -1,0 +1,335 @@
+/**
+ * @fileoverview HUD del visor 3D y panel lateral deslizante de inspección técnica.
+ */
+
+    /* ==========================================================================
+       MAPA ESPACIAL 3D (GEMELO DIGITAL DE OFICINA)
+       ========================================================================== */
+    .viewport-3d-wrapper {
+      position: relative;
+      width: 100%;
+      height: clamp(440px, calc(100dvh - 155px), 860px);
+      min-height: 420px;
+      background-color: var(--canvas-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      display: flex;
+    }
+
+    #threeCanvasContainer {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      top: 0;
+      left: 0;
+      outline: none;
+    }
+
+    /* Barra Superior de Control del Visor 3D */
+    .viewer-top-bar {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .viewer-top-bar > * {
+      pointer-events: auto;
+    }
+
+    .viewer-toolbar-card {
+      background: var(--hud-bg);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 6px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      max-width: 100%;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+    }
+
+    .tool-btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .tool-btn {
+      min-height: 30px;
+      padding: 4px 11px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all var(--trans-fast);
+    }
+    .tool-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .tool-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .filter-pills-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 8px;
+    }
+
+    .pill-checkbox {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 5px 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      user-select: none;
+      transition: all var(--trans-fast);
+    }
+    .pill-checkbox:hover {
+      color: var(--text-main);
+      border-color: var(--border-strong);
+    }
+    .pill-checkbox input[type="checkbox"] {
+      appearance: none;
+      width: 10px;
+      height: 10px;
+      border: 1px solid var(--text-dim);
+      border-radius: 2px;
+      outline: none;
+      background: transparent;
+      position: relative;
+      cursor: pointer;
+      transition: all var(--trans-fast);
+    }
+    .pill-checkbox input[type="checkbox"]:checked {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    /* Telemetría 3D en Vivo (Esquina Inferior Izquierda) */
+    .viewer-telemetry-box {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      z-index: 20;
+      background: var(--hud-bg);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 8px 12px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      pointer-events: none;
+      color: var(--text-muted);
+      max-width: 320px;
+    }
+
+    .telemetry-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .telemetry-val {
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    /* HUD Tooltip Flotante al Pasar Cursor (Raycasting) */
+    .hud-hover-tooltip {
+      position: absolute;
+      pointer-events: none;
+      z-index: 50;
+      background: rgba(14, 16, 22, 0.94);
+      border: 1px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 8px 12px;
+      color: #EDEDEC;
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+      transform: translate(12px, 12px);
+      max-width: 280px;
+      backdrop-filter: blur(6px);
+    }
+    .hud-tooltip-code {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .hud-tooltip-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: #FFFFFF;
+    }
+    .hud-tooltip-dept {
+      font-size: 10.5px;
+      color: #9CA3AF;
+    }
+
+    /* ==========================================================================
+       FICHA TÉCNICA LATERAL DESLIZANTE (PANEL DE INSPECCIÓN)
+       ========================================================================== */
+    .inspection-sidebar {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: min(420px, 100%);
+      height: 100vh;
+      height: 100dvh;
+      background: var(--bg-surface);
+      border-left: 1px solid var(--border);
+      z-index: 190;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform var(--trans-smooth);
+      box-shadow: -8px 0 24px rgba(0, 0, 0, 0.35);
+    }
+    .inspection-sidebar.open,
+    .inspection-sidebar.active {
+      transform: translateX(0);
+    }
+
+    @media (max-width: 768px) {
+      .viewport-3d-wrapper {
+        height: clamp(380px, calc(100dvh - 170px), 680px);
+        min-height: 360px;
+      }
+      .viewer-top-bar {
+        top: 8px;
+        left: 8px;
+        right: 8px;
+      }
+      .viewer-telemetry-box {
+        display: none;
+      }
+    }
+
+    .sidebar-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-subtle);
+    }
+
+    .sidebar-title {
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sidebar-close-btn {
+      width: 26px;
+      height: 26px;
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all var(--trans-fast);
+    }
+    .sidebar-close-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .sidebar-body {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .spec-block {
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .spec-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 12px;
+    }
+
+    .spec-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-dim);
+      white-space: nowrap;
+    }
+
+    .spec-val {
+      font-family: var(--font-sans);
+      font-weight: 500;
+      color: var(--text-main);
+      text-align: right;
+      word-break: break-word;
+    }
+    .spec-val.mono {
+      font-family: var(--font-mono);
+    }
+
+    .sidebar-footer {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-surface-elevated);
+      display: flex;
+      gap: 8px;
+    }
+

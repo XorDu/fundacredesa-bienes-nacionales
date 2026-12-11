@@ -1,0 +1,187 @@
+/**
+ * @fileoverview Componentes UI compartidos estilo institucional SUDEBIP.
+ */
+
+/* Botones de Acción Globales */
+.btn-action-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background-color: var(--accent);
+  color: #FFFFFF;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 0 15px;
+  height: 36px;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--trans-fast);
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: 0 1px 2px rgba(11, 46, 158, 0.18);
+}
+.btn-action-primary:hover {
+  background-color: var(--accent-hover);
+  border-color: var(--accent-hover);
+  box-shadow: 0 3px 10px var(--accent-glow);
+}
+
+.btn-action-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background-color: var(--bg-surface);
+  color: var(--text-main);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  padding: 0 13px;
+  height: 36px;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--trans-fast);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.btn-action-secondary:hover {
+  background-color: var(--bg-hover);
+  border-color: var(--border-focus);
+  color: var(--accent);
+}
+
+/* Botón Excel estilo SUDEBIP */
+.btn-excel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background-color: #2185D0;
+  color: #FFFFFF;
+  border: 1px solid #1A71B3;
+  border-radius: var(--radius-sm);
+  padding: 0 13px;
+  height: 32px;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--trans-fast);
+  white-space: nowrap;
+}
+.btn-excel:hover {
+  background-color: #1672B8;
+  box-shadow: 0 2px 6px rgba(33, 133, 208, 0.30);
+}
+
+/* Botón Limpiar estilo SUDEBIP */
+.btn-clear-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background-color: var(--bg-surface);
+  color: #DC2626;
+  border: 1px solid rgba(220, 38, 38, 0.38);
+  border-radius: var(--radius);
+  padding: 0 12px;
+  height: 36px;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--trans-fast);
+  white-space: nowrap;
+}
+.btn-clear-filter:hover {
+  background-color: rgba(220, 38, 38, 0.08);
+  border-color: #DC2626;
+}
+
+/* Badges de Roles */
+.role-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.role-badge.role-presidencia {
+  background: rgba(11, 46, 158, 0.12);
+  color: var(--accent);
+  border: 1px solid rgba(11, 46, 158, 0.30);
+}
+html[data-theme="dark"] .role-badge.role-presidencia {
+  background: rgba(59, 130, 246, 0.18);
+  color: #93C5FD;
+  border: 1px solid rgba(59, 130, 246, 0.38);
+}
+.role-badge.role-bienes_nacionales {
+  background: rgba(0, 168, 150, 0.12);
+  color: #0F766E;
+  border: 1px solid rgba(0, 168, 150, 0.32);
+}
+html[data-theme="dark"] .role-badge.role-bienes_nacionales {
+  background: rgba(20, 184, 166, 0.16);
+  color: #5EEAD4;
+  border: 1px solid rgba(20, 184, 166, 0.35);
+}
+.role-badge.role-admin {
+  background: rgba(124, 58, 237, 0.12);
+  color: #6D28D9;
+  border: 1px solid rgba(124, 58, 237, 0.30);
+}
+html[data-theme="dark"] .role-badge.role-admin {
+  background: rgba(139, 92, 246, 0.18);
+  color: #C4B5FD;
+  border: 1px solid rgba(139, 92, 246, 0.35);
+}
+.role-badge.role-user {
+  background: rgba(29, 111, 216, 0.12);
+  color: #1D6FD8;
+  border: 1px solid rgba(29, 111, 216, 0.30);
+}
+html[data-theme="dark"] .role-badge.role-user {
+  background: rgba(59, 130, 246, 0.16);
+  color: #93C5FD;
+  border: 1px solid rgba(59, 130, 246, 0.35);
+}
+
+/* Indicadores de Estado */
+.status-indicator-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+.status-indicator-tag::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.status-indicator-tag.ok {
+  background-color: var(--status-ok-bg);
+  border: 1px solid var(--status-ok-border);
+  color: var(--status-ok);
+}
+.status-indicator-tag.warn {
+  background-color: var(--status-warn-bg);
+  border: 1px solid var(--status-warn-border);
+  color: var(--status-warn);
+}
+.status-indicator-tag.err {
+  background-color: var(--status-err-bg);
+  border: 1px solid var(--status-err-border);
+  color: var(--status-err);
+}

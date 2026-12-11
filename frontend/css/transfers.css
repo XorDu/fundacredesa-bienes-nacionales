@@ -1,0 +1,232 @@
+/**
+ * @fileoverview Módulo de traspasos y flujo de 4 firmas institucionales estilo SUDEBIP.
+ */
+
+    /* ==========================================================================
+       MÓDULO DE TRASPASOS (TRANSFERENCIAS Y FIRMAS ELECTRÓNICAS)
+       ========================================================================== */
+    .badge,
+    .badge-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: var(--font-sans);
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+    .badge-iniciado {
+      background: var(--status-warn-bg);
+      color: var(--status-warn);
+      border: 1px solid var(--status-warn-border);
+    }
+    .badge-progreso,
+    .badge-en_proceso {
+      background: rgba(29, 111, 216, 0.12);
+      color: var(--btn-blue);
+      border: 1px solid rgba(29, 111, 216, 0.30);
+    }
+    .badge-completado {
+      background: var(--status-ok-bg);
+      color: var(--status-ok);
+      border: 1px solid var(--status-ok-border);
+    }
+    .badge-cancelado {
+      background: var(--status-err-bg);
+      color: var(--status-err);
+      border: 1px solid var(--status-err-border);
+    }
+    .transfer-code-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      margin-left: 6px;
+      border-radius: var(--radius-sm);
+      font-size: 11px;
+      font-weight: 700;
+      font-family: var(--font-sans);
+      background: rgba(217, 107, 39, 0.10);
+      color: var(--code-accent);
+      border: 1px solid rgba(217, 107, 39, 0.30);
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .status-pill.status-transfer {
+      background: var(--status-warn-bg);
+      color: var(--status-warn);
+      border: 1px solid var(--status-warn-border);
+      cursor: pointer;
+    }
+    .status-pill.status-transfer:hover {
+      filter: brightness(0.95);
+    }
+    .route-cell {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 12px;
+    }
+    .route-from,
+    .route-to,
+    .route-tag {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      padding: 3px 7px;
+      border-radius: var(--radius-sm);
+      font-size: 11.5px;
+      font-weight: 500;
+      white-space: normal;
+      line-height: 1.3;
+      max-width: 100%;
+    }
+    .route-arrow {
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .sig-progress-dots {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .sig-status-dot,
+    .sig-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10.5px;
+      font-weight: 700;
+      font-family: var(--font-sans);
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-dim);
+      cursor: help;
+    }
+    .sig-status-dot.signed,
+    .sig-dot.signed {
+      background: var(--status-ok-bg);
+      color: var(--status-ok);
+      border-color: var(--status-ok-border);
+    }
+    .sig-status-dot.pending,
+    .sig-dot.pending {
+      background: var(--status-warn-bg);
+      color: var(--status-warn);
+      border-color: var(--status-warn-border);
+    }
+
+    /* 4 Electronic Signature Cards in Modal */
+    .sig-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    @media (max-width: 720px) {
+      .sig-cards-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .sig-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      position: relative;
+    }
+    .sig-card.signed,
+    .sig-card.is-signed {
+      border-color: var(--status-ok-border);
+      background: var(--status-ok-bg);
+    }
+    .sig-card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .sig-card-title,
+    .sig-card-role-title {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .sig-card-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+    .sig-card-signer-info {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 11.5px;
+    }
+    .sig-card-signer-name {
+      font-weight: 600;
+      color: var(--text-main);
+    }
+    .sig-card-signer-date {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      margin-top: 2px;
+    }
+    .sig-card-signer-hash {
+      font-size: 9.5px;
+      color: var(--accent);
+      font-family: var(--font-mono);
+      margin-top: 3px;
+      word-break: break-all;
+    }
+    .sig-btn-sign {
+      height: 34px;
+      background: var(--accent);
+      color: #FFFFFF;
+      border: none;
+      border-radius: var(--radius);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background var(--trans-fast);
+    }
+    .sig-btn-sign:hover {
+      background: var(--accent-hover);
+    }
+    .sig-btn-sign:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      background: var(--bg-subtle);
+      color: var(--text-dim);
+      border: 1px solid var(--border);
+    }

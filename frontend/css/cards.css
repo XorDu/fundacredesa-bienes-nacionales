@@ -1,0 +1,321 @@
+/**
+ * @fileoverview Tarjetas métricas limpias, paneles de reportes y auditoría estilo Excel.
+ */
+
+    /* ==========================================================================
+       TARJETAS DE MÉTRICAS INSTITUCIONALES
+       ========================================================================== */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .stats-row.stats-row-5 {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+
+    @media (max-width: 1320px) {
+      .stats-row.stats-row-5 {
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .stats-row,
+      .stats-row.stats-row-5 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+    }
+
+    @media (max-width: 400px) {
+      .stats-row,
+      .stats-row.stats-row-5 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .metric-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--accent);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-card);
+      padding: clamp(13px, 1.25vw, 17px);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+      transition: transform var(--trans-fast), box-shadow var(--trans-fast), border-color var(--trans-fast);
+    }
+    .metric-card:hover {
+      border-color: var(--border-strong);
+      border-top-color: var(--accent);
+      box-shadow: var(--shadow-panel);
+    }
+
+    .metric-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .metric-value-wrap {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .metric-value {
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(22px, 1.8vw + 10px, 30px);
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+    }
+
+    .metric-sub {
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .status-indicator-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-sans);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .status-indicator-tag.ok {
+      background: var(--status-ok-bg);
+      color: var(--status-ok);
+      border: 1px solid var(--status-ok-border);
+    }
+    .status-indicator-tag.warn {
+      background: var(--status-warn-bg);
+      color: var(--status-warn);
+      border: 1px solid var(--status-warn-border);
+    }
+    .status-indicator-tag.err {
+      background: var(--status-err-bg);
+      color: var(--status-err);
+      border: 1px solid var(--status-err-border);
+    }
+
+    /* ==========================================================================
+       ESTUDIO DE REPORTES, FILTROS DE IMPRESIÓN Y AUDITORÍA
+       ========================================================================== */
+    .print-studio-container {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-card);
+      padding: clamp(14px, 1.8vw, 22px);
+      margin-bottom: 20px;
+      min-width: 0;
+    }
+    .print-studio-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .print-filter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .print-date-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    @media (max-width: 600px) {
+      .print-date-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .checkbox-pill-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .checkbox-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: var(--radius);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      user-select: none;
+      transition: all var(--trans-fast);
+      color: var(--text-main);
+    }
+    .checkbox-pill:hover {
+      border-color: var(--border-focus);
+      background: var(--bg-hover);
+    }
+    .checkbox-pill input[type="checkbox"] {
+      cursor: pointer;
+      accent-color: var(--accent);
+    }
+    .print-preview-container {
+      margin-top: 16px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      min-width: 0;
+    }
+    .print-preview-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+    }
+    .print-preview-table-wrap {
+      max-height: 280px;
+      overflow-x: auto;
+      overflow-y: auto;
+      border: 1px solid var(--excel-border);
+      background: var(--bg-surface);
+      border-radius: var(--radius);
+    }
+    .print-preview-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    .print-preview-table th {
+      background: linear-gradient(180deg, var(--table-header-bg) 0%, var(--table-header-bg-end) 100%);
+      padding: 9px 10px;
+      border-right: 1px solid var(--table-header-border);
+      border-bottom: 1px solid var(--table-header-border);
+      text-align: left;
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--table-header-text);
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      white-space: normal;
+    }
+    .print-preview-table th:last-child {
+      border-right: none;
+    }
+    .print-preview-table td {
+      padding: 7px 11px;
+      border-right: 1px solid var(--excel-border);
+      border-bottom: 1px solid var(--excel-border);
+      color: var(--text-main);
+    }
+    .print-preview-table td:last-child {
+      border-right: none;
+    }
+    .print-preview-table tbody tr:nth-child(even) td {
+      background-color: var(--table-row-even);
+    }
+
+    /* Auditoría del Sistema */
+    .audit-table-wrapper {
+      max-height: 380px;
+      overflow-x: auto;
+      overflow-y: auto;
+      border: 1px solid var(--excel-border);
+      background: var(--bg-surface);
+      border-radius: var(--radius);
+      margin-top: 12px;
+    }
+    .audit-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    .audit-table th {
+      background: linear-gradient(180deg, var(--table-header-bg) 0%, var(--table-header-bg-end) 100%);
+      padding: 9px 10px;
+      text-align: left;
+      border-right: 1px solid var(--table-header-border);
+      border-bottom: 1px solid var(--table-header-border);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--table-header-text);
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      white-space: normal;
+    }
+    .audit-table th:last-child {
+      border-right: none;
+    }
+    .audit-table td {
+      padding: 8px 12px;
+      border-right: 1px solid var(--excel-border);
+      border-bottom: 1px solid var(--excel-border);
+      color: var(--text-main);
+    }
+    .audit-table td:last-child {
+      border-right: none;
+    }
+    .audit-table tbody tr:nth-child(even) td {
+      background-color: var(--table-row-even);
+    }
+    .audit-table tbody tr:hover td {
+      background-color: var(--table-row-hover);
+    }
+    .audit-action-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-family: var(--font-sans);
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    .audit-action-badge.badge-asset {
+      background: rgba(13, 148, 136, 0.12);
+      color: var(--status-ok);
+      border: 1px solid rgba(13, 148, 136, 0.28);
+    }
+    .audit-action-badge.badge-transfer {
+      background: rgba(217, 119, 6, 0.12);
+      color: var(--status-warn);
+      border: 1px solid rgba(217, 119, 6, 0.30);
+    }
+    .audit-action-badge.badge-user {
+      background: rgba(124, 58, 237, 0.12);
+      color: #7C3AED;
+      border: 1px solid rgba(124, 58, 237, 0.28);
+    }
+    .audit-action-badge.badge-system {
+      background: rgba(29, 111, 216, 0.12);
+      color: var(--btn-blue);
+      border: 1px solid rgba(29, 111, 216, 0.28);
+    }

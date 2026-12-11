@@ -1,0 +1,70 @@
+/**
+ * @fileoverview Resets, tipografía base limpia y estilos de selectores globales.
+ */
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: clamp(13px, 0.78vw + 2px, 14px);
+      line-height: 1.48;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      -webkit-text-size-adjust: 100%;
+      overflow-x: hidden;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Fondo limpio institucional sin cuadrícula invasiva */
+    .tech-grid-bg {
+      background-color: var(--bg-base);
+      background-image: radial-gradient(circle at 15% 15%, var(--accent-subtle) 0%, transparent 45%);
+    }
+
+    .mono { font-family: var(--font-mono); }
+    .label-caps {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+
+    /* Desplegables limpios y legibles */
+    select,
+    select option {
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      line-height: 1.45;
+    }
+    select option {
+      background-color: var(--bg-surface);
+      color: var(--text-main);
+      padding: 8px 10px;
+    }
+
+    /* SVG Icon Helpers */
+    .icon {
+      width: 15px;
+      height: 15px;
+      display: inline-block;
+      vertical-align: middle;
+      stroke-width: 1.8;
+      stroke: currentColor;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+    .icon-sm { width: 13px; height: 13px; }
+    .icon-md { width: 17px; height: 17px; }
+    .icon-lg { width: 20px; height: 20px; }

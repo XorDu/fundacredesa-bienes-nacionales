@@ -1,0 +1,361 @@
+/**
+ * @fileoverview Barra de controles, filtros de búsqueda y selectores técnicos.
+ */
+
+    /* ==========================================================================
+       BARRA DE CONTROLES, BUSCADOR Y FILTROS
+       ========================================================================== */
+    .filter-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    .filter-card-header {
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .filter-card-title {
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .filter-card .control-panel {
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+      background: transparent;
+      padding: 14px 18px;
+    }
+
+    .control-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-card);
+      padding: clamp(12px, 1.2vw, 15px) clamp(14px, 1.5vw, 18px);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 12px;
+      min-width: 0;
+    }
+
+    .filters-cluster {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .search-box {
+      position: relative;
+      min-width: 0;
+      flex: 1 1 240px;
+      max-width: 420px;
+    }
+
+    .search-box .icon {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-dim);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      min-height: 36px;
+      padding: 6px 10px 6px 34px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      transition: all var(--trans-fast);
+    }
+    .search-input:focus {
+      outline: none;
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px var(--accent-subtle);
+    }
+
+    .select-input {
+      min-height: 36px;
+      height: auto;
+      padding: 6px 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: clamp(12.5px, 0.8vw + 9px, 14px);
+      line-height: 1.35;
+      max-width: 100%;
+      cursor: pointer;
+      transition: all var(--trans-fast);
+    }
+    .select-input:focus {
+      outline: none;
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px var(--accent-subtle);
+    }
+    .select-input option {
+      font-size: 14px;
+      padding: 8px 10px;
+      background: var(--bg-surface);
+      color: var(--text-main);
+    }
+
+    /* Buscador Autocompletado de Bienes en Traspaso (Sin lista abierta permanente) */
+    .asset-search-wrap {
+      position: relative;
+      width: 100%;
+    }
+    .asset-search-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .asset-search-input-wrap .search-icon {
+      position: absolute;
+      left: 11px;
+      color: var(--text-dim);
+      pointer-events: none;
+    }
+    .asset-search-input-wrap .form-control {
+      width: 100%;
+      padding-left: 34px;
+      padding-right: 36px;
+    }
+    .btn-clear-asset-search {
+      position: absolute;
+      right: 8px;
+      width: 24px;
+      height: 24px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius-sm);
+    }
+    .btn-clear-asset-search.visible {
+      display: inline-flex;
+    }
+    .btn-clear-asset-search:hover {
+      background: var(--bg-hover);
+      color: var(--accent);
+    }
+    .asset-search-dropdown {
+      position: relative;
+      margin-top: 6px;
+      width: 100%;
+      max-height: 220px;
+      overflow-y: auto;
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-panel);
+      z-index: 80;
+      display: none;
+    }
+    .asset-search-dropdown.open {
+      display: block;
+    }
+    .asset-search-item {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: background var(--trans-fast);
+    }
+    .asset-search-item:last-child {
+      border-bottom: none;
+    }
+    .asset-search-item:hover {
+      background: var(--accent-subtle);
+    }
+    .asset-search-item-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+    .asset-search-item-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .asset-search-empty {
+      padding: 12px 14px;
+      font-size: 13px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+    .asset-selected-card {
+      margin-top: 8px;
+      padding: 10px 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--accent);
+      border-radius: var(--radius);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .asset-selected-card.visible {
+      display: flex;
+    }
+
+    .btn-secondary {
+      min-height: 36px;
+      padding: 6px 13px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: all var(--trans-fast);
+    }
+    .btn-secondary:hover {
+      border-color: var(--border-focus);
+      background-color: var(--bg-hover);
+      color: var(--accent);
+    }
+
+
+
+    /* ==========================================================================
+       PESTAÑA DE REPORTES, EXPORTACIÓN Y AUDITORÍA
+       ========================================================================== */
+    .reports-layout {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .report-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-card);
+      padding: clamp(14px, 1.5vw, 20px);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .export-options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 10px;
+    }
+
+    .export-action-card {
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      border-radius: var(--radius);
+      padding: 16px 12px;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      transition: all var(--trans-fast);
+    }
+    .export-action-card:hover {
+      border-color: var(--accent);
+      background: var(--accent-subtle);
+      color: var(--accent);
+    }
+
+    .chart-bar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 8px;
+    }
+    .chart-bar-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 500;
+      font-family: var(--font-sans);
+      gap: 8px;
+    }
+    .chart-bar-track {
+      height: 8px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .chart-bar-fill {
+      height: 100%;
+      background: var(--accent);
+      transition: width 0.4s ease;
+    }
+
+    @media (max-width: 980px) {
+      .reports-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .search-box {
+        flex: 1 1 100%;
+        max-width: 100%;
+      }
+      .select-input {
+        flex: 1 1 180px;
+      }
+      .control-panel > div:last-child {
+        width: 100%;
+        display: flex;
+      }
+      .control-panel > div:last-child .btn-action-primary {
+        width: 100%;
+      }
+    }
+
+    
